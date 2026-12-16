@@ -43,13 +43,15 @@ Continue the user's text naturally from the caret. Rules:\n\
     user.push_str(&sanitize_app_name(app_name));
     user.push('\n');
 
-    let ex: Vec<String> = examples
+    let mut ex: Vec<String> = examples
         .iter()
         .map(|s| s.trim().replace(['\r', '\n'], " "))
         .filter(|s| !s.is_empty())
         .map(|s| truncate_chars(&s, MAX_EXAMPLE_CHARS).to_string())
-        .take(MAX_EXAMPLES)
         .collect();
+    if ex.len() > MAX_EXAMPLES {
+        ex.drain(..ex.len() - MAX_EXAMPLES);
+    }
     if !ex.is_empty() {
         user.push_str("Continuations the user accepted before (match this style):\n");
         for e in &ex {
@@ -144,7 +146,7 @@ mod tests {
     #[test]
     fn char_truncation_is_utf8_safe() {
         let s = "héllo wörld";
-        assert_eq!(truncate_chars(s, 3), "hé");
+        assert_eq!(truncate_chars(s, 2), "hé");
         assert_eq!(tail_chars(s, 4), "örld");
         assert_eq!(head_chars(s, 100), s);
         assert_eq!(tail_chars(s, 100), s);

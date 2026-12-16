@@ -104,14 +104,6 @@ impl Overlay {
         }
     }
 
-    pub fn is_visible(&self) -> bool {
-        self.visible
-    }
-
-    pub fn hwnd(&self) -> HWND {
-        self.hwnd
-    }
-
     fn render_ghost(&self, text: &str, caret: CaretRect, font_info: &FontInfo) -> bool {
         let height = caret.h.clamp(10, 96);
         let face = if font_info.name.trim().is_empty() {

@@ -24,9 +24,6 @@ pub struct CaretRect {
 }
 
 impl CaretRect {
-    pub fn right(&self) -> i32 {
-        self.x + self.w
-    }
     pub fn bottom(&self) -> i32 {
         self.y + self.h
     }

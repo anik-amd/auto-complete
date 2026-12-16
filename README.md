@@ -4,12 +4,12 @@ System-wide inline AI autocomplete for Windows. Small Rust tray app. Uses any Op
 
 ## Keys
 
-- Right Arrow or Tab: accept next phrase
+- Right Arrow: accept next phrase
 - Shift+Right: change suggestion
-- Ctrl+Right or Shift+Tab: accept one word
+- Ctrl+Right: accept one word
 - Esc: dismiss
 - Ctrl+Shift+Space: ask now
-- Right Arrow or Tab on typo pill: fix typo
+- Right Arrow on typo pill: fix typo
 
 ## Settings
 

@@ -6,7 +6,6 @@ use crate::events::{
 };
 use crate::hotkeys::{
     Hotkeys, HOTKEY_CTRL_RIGHT, HOTKEY_ESC, HOTKEY_MANUAL, HOTKEY_RIGHT, HOTKEY_SHIFT_RIGHT,
-    HOTKEY_SHIFT_TAB, HOTKEY_TAB,
 };
 use crate::inject;
 use crate::overlay::{Overlay, OverlayContent};
@@ -265,7 +264,7 @@ pub fn run(opts: GuiOptions) -> Result<(), String> {
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::as_ptr(&app) as isize);
     }
 
-    if first_run && !opts.no_settings {
+    if first_run && !opts.no_first_run && !opts.no_settings {
         settings::open(&app);
     }
     if let Some(ms) = opts.exit_after_ms {
@@ -593,11 +592,14 @@ impl App {
                     hint: None,
                 }),
             },
-            Active::Typo { fix, .. } => self.overlay.show(&OverlayContent::Pill {
-                text: &fix.replacement,
-                caret,
-                hint: Some("→ to fix"),
-            }),
+            Active::Typo { fix, ctx, .. } => {
+                let inline = policy::display_mode(&ctx.after) == DisplayMode::Inline;
+                self.overlay.show(&OverlayContent::Pill {
+                    text: &fix.replacement,
+                    caret,
+                    hint: if inline { Some("→ to fix") } else { None },
+                })
+            }
         };
         if shown {
             self.active = Some(active);
@@ -698,7 +700,7 @@ impl App {
         }
         if !matches!(
             id,
-            HOTKEY_TAB | HOTKEY_RIGHT | HOTKEY_SHIFT_RIGHT | HOTKEY_SHIFT_TAB | HOTKEY_CTRL_RIGHT
+            HOTKEY_RIGHT | HOTKEY_SHIFT_RIGHT | HOTKEY_CTRL_RIGHT
         ) {
             return;
         }
@@ -724,7 +726,7 @@ impl App {
 
         match active {
             Active::Typo { fix, .. } => {
-                if id == HOTKEY_TAB || id == HOTKEY_RIGHT {
+                if id == HOTKEY_RIGHT {
                     let backspaces = accept::backspaces_for_typo(&fix.original);
                     inject::apply_typo_fix(backspaces, &fix.replacement);
                     self.stats.typo_fixes += 1;
@@ -748,7 +750,7 @@ impl App {
                     return;
                 }
 
-                let (chunk, rest) = if id == HOTKEY_TAB || id == HOTKEY_RIGHT {
+                let (chunk, rest) = if id == HOTKEY_RIGHT {
                     accept::next_phrase(&text)
                 } else {
                     accept::next_word(&text)

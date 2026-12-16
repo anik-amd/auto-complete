@@ -13,7 +13,6 @@ pub const WM_APP_API: u32 = 0x8000 + 3;
 pub const WM_APP_TRAY: u32 = 0x8000 + 4;
 pub const WM_APP_FOREGROUND: u32 = 0x8000 + 5;
 pub const WM_APP_SHOW_SETTINGS: u32 = 0x8000 + 6;
-pub const WM_APP_TIMER_TEST: u32 = 0x8000 + 7;
 
 thread_local! {
     static HOOK_TARGET: Cell<isize> = const { Cell::new(0) };

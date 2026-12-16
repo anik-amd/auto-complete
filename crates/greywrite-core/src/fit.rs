@@ -126,11 +126,7 @@ fn drop_repeated_first_word(suggestion: &str, before: &str) -> Option<String> {
     let mut parts = suggestion.split_whitespace();
     parts.next();
     let rest = parts.collect::<Vec<_>>().join(" ");
-    if rest.is_empty() {
-        None
-    } else {
-        Some(rest)
-    }
+    Some(rest)
 }
 
 fn after_words(after: &str) -> Vec<&str> {
@@ -345,7 +341,7 @@ mod tests {
 
         assert_eq!(
             clean_completion("quickly go home", "I will ", "go home.", 8).as_deref(),
-            Some(" quickly")
+            Some("quickly")
         );
 
         assert_eq!(

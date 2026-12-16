@@ -1,11 +1,9 @@
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
     RegisterHotKey, UnregisterHotKey, HOT_KEY_MODIFIERS, MOD_CONTROL, MOD_NOREPEAT, MOD_SHIFT,
-    VIRTUAL_KEY, VK_ESCAPE, VK_RIGHT, VK_SPACE, VK_TAB,
+    VIRTUAL_KEY, VK_ESCAPE, VK_RIGHT, VK_SPACE,
 };
 
-pub const HOTKEY_TAB: i32 = 1;
-pub const HOTKEY_SHIFT_TAB: i32 = 2;
 pub const HOTKEY_CTRL_RIGHT: i32 = 3;
 pub const HOTKEY_ESC: i32 = 4;
 pub const HOTKEY_MANUAL: i32 = 5;
@@ -51,9 +49,7 @@ impl Hotkeys {
         if self.accept_registered {
             self.unregister_accept(hwnd);
         }
-        let tab = register(hwnd, HOTKEY_TAB, MOD_NOREPEAT, VK_TAB);
-        let _ = register(hwnd, HOTKEY_SHIFT_TAB, MOD_SHIFT | MOD_NOREPEAT, VK_TAB);
-        let _ = register(
+        let ctrl_right = register(
             hwnd,
             HOTKEY_CTRL_RIGHT,
             MOD_CONTROL | MOD_NOREPEAT,
@@ -63,7 +59,7 @@ impl Hotkeys {
         let _ = register(hwnd, HOTKEY_ESC, MOD_NOREPEAT, VK_ESCAPE);
         self.right_registered = inline && register(hwnd, HOTKEY_RIGHT, MOD_NOREPEAT, VK_RIGHT);
         self.accept_inline = inline;
-        self.accept_registered = tab || self.right_registered;
+        self.accept_registered = ctrl_right || self.right_registered;
         if !self.accept_registered {
             self.unregister_accept(hwnd);
         }
@@ -72,8 +68,6 @@ impl Hotkeys {
 
     pub fn unregister_accept(&mut self, hwnd: HWND) {
         for id in [
-            HOTKEY_TAB,
-            HOTKEY_SHIFT_TAB,
             HOTKEY_CTRL_RIGHT,
             HOTKEY_RIGHT,
             HOTKEY_SHIFT_RIGHT,

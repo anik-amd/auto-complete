@@ -6,23 +6,6 @@ use windows::Win32::System::Registry::*;
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 const VALUE_NAME: &str = "Greywrite";
 
-pub fn is_enabled() -> bool {
-    let sub = win::wide(RUN_KEY);
-    let value = win::wide(VALUE_NAME);
-    let rc = unsafe {
-        RegGetValueW(
-            HKEY_CURRENT_USER,
-            PCWSTR(sub.as_ptr()),
-            PCWSTR(value.as_ptr()),
-            RRF_RT_REG_SZ,
-            None,
-            None,
-            None,
-        )
-    };
-    rc == ERROR_SUCCESS
-}
-
 pub fn set_enabled(enabled: bool, exe: &str) -> Result<(), String> {
     let sub = win::wide(RUN_KEY);
     let value = win::wide(VALUE_NAME);

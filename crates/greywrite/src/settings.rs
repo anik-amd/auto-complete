@@ -39,10 +39,6 @@ struct Controls {
     chk_typos: HWND,
     chk_style: HWND,
     chk_autostart: HWND,
-    btn_fetch: HWND,
-    btn_test: HWND,
-    btn_save: HWND,
-    btn_cancel: HWND,
     lbl_stats: HWND,
     lbl_status: HWND,
 }
@@ -265,7 +261,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             (edit_x, p(81), p(260), p(240)),
             font,
         );
-        let btn_fetch = child(
+        let _ = child(
             hwnd,
             "BUTTON",
             IDC_FETCH,
@@ -274,7 +270,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             (edit_x, p(112), p(108), p(26)),
             font,
         );
-        let btn_test = child(
+        let _ = child(
             hwnd,
             "BUTTON",
             IDC_TEST,
@@ -354,7 +350,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
 
         let _ = add_label(
             0,
-            "→ or Tab accepts · Shift+→ changes · Ctrl+→ / Shift+Tab one word · Esc dismisses",
+            "→ accepts · Shift+→ changes · Ctrl+→ one word · Esc dismisses",
             14,
             272,
             BASE_W - 28,
@@ -379,7 +375,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             font,
         );
 
-        let btn_cancel = child(
+        let _ = child(
             hwnd,
             "BUTTON",
             IDC_CANCEL,
@@ -388,7 +384,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             (p(BASE_W - 14 - 180), p(300), p(86), p(26)),
             font,
         );
-        let btn_save = child(
+        let _ = child(
             hwnd,
             "BUTTON",
             IDC_SAVE,
@@ -412,10 +408,6 @@ pub fn open(app: &Rc<RefCell<App>>) {
                 chk_typos,
                 chk_style,
                 chk_autostart,
-                btn_fetch,
-                btn_test,
-                btn_save,
-                btn_cancel,
                 lbl_stats,
                 lbl_status,
             },
