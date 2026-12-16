@@ -1,0 +1,12 @@
+[package]
+name = "greywrite-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Platform-free core for Greywrite: config, prompt, filtering, typo engine, accept splitting, OpenAI-compatible client"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
