@@ -698,10 +698,7 @@ impl App {
             let _ = self.bump();
             return;
         }
-        if !matches!(
-            id,
-            HOTKEY_RIGHT | HOTKEY_SHIFT_RIGHT | HOTKEY_CTRL_RIGHT
-        ) {
+        if !matches!(id, HOTKEY_RIGHT | HOTKEY_SHIFT_RIGHT | HOTKEY_CTRL_RIGHT) {
             return;
         }
         let Some(active) = self.active.clone() else {
