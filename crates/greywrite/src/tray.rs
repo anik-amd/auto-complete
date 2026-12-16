@@ -1,5 +1,3 @@
-
-
 use crate::events::WM_APP_TRAY;
 use windows::core::{BOOL, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
@@ -44,7 +42,7 @@ pub fn create_icon(size: i32) -> HICON {
             return HICON(std::ptr::null_mut());
         }
         std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u8, (size * size * 4) as usize);
-        GdiFlush();
+        let _ = GdiFlush();
         let mask_bmp = CreateBitmap(size, size, 1, 1, None);
         let info = ICONINFO {
             fIcon: BOOL(1),

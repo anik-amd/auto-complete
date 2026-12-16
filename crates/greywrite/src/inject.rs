@@ -1,5 +1,3 @@
-
-
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 
 fn send(inputs: &[INPUT]) {

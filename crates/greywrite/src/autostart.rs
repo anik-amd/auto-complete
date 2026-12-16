@@ -1,5 +1,3 @@
-
-
 use crate::win;
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::ERROR_SUCCESS;

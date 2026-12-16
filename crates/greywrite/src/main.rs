@@ -1,8 +1,3 @@
-
-
-#![allow(dead_code)]
-#![allow(clippy::too_many_arguments)]
-
 #[cfg(windows)]
 mod api_worker;
 #[cfg(windows)]

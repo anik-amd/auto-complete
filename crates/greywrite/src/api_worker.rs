@@ -1,5 +1,3 @@
-
-
 use greywrite_core::{ChatMessage, Config, OpenAiClient};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{self, Sender};
@@ -47,9 +45,7 @@ impl ApiWorker {
 }
 
 fn worker_main(rx: mpsc::Receiver<ApiRequest>, latest: Arc<AtomicU64>) {
-    loop {
-        let Ok(mut req) = rx.recv() else { break };
-
+    while let Ok(mut req) = rx.recv() {
         while let Ok(next) = rx.try_recv() {
             req = next;
         }

@@ -1,5 +1,3 @@
-
-
 use crate::win;
 use serde::Serialize;
 use std::sync::mpsc::{Receiver, Sender};
@@ -305,10 +303,8 @@ fn plausible_rect(r: &(f64, f64, f64, f64)) -> bool {
         && t.is_finite()
         && w.is_finite()
         && h.is_finite()
-        && h >= 4.0
-        && h <= 200.0
-        && w >= 0.0
-        && w <= 400.0
+        && (4.0..=200.0).contains(&h)
+        && (0.0..=400.0).contains(&w)
         && l.abs() < 100_000.0
         && t.abs() < 100_000.0
 }
@@ -397,7 +393,8 @@ unsafe fn bounding_rects(range: &IUIAutomationTextRange) -> Option<Vec<(f64, f64
         let mut rects = Vec::new();
         if !data.is_null() && count > 0 {
             let slice = std::slice::from_raw_parts(data as *const f64, count);
-            for chunk in slice.chunks_exact(4) {
+            let (chunks, _) = slice.as_chunks::<4>();
+            for chunk in chunks {
                 rects.push((chunk[0], chunk[1], chunk[2], chunk[3]));
             }
         }

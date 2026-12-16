@@ -1,5 +1,3 @@
-
-
 use crate::config::Config;
 use crate::prompt::ChatMessage;
 use serde::{Deserialize, Serialize};

@@ -1,5 +1,3 @@
-
-
 const MAX_SUGGESTION_CHARS: usize = 240;
 
 pub fn clean_completion(raw: &str, before: &str, after: &str, max_words: u32) -> Option<String> {

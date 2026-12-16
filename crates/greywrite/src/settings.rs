@@ -1,5 +1,3 @@
-
-
 use crate::app::App;
 use crate::win;
 use greywrite_core::OpenAiClient;
@@ -132,10 +130,7 @@ unsafe fn child(
     id: i32,
     text: &str,
     style: u32,
-    x: i32,
-    y: i32,
-    w: i32,
-    h: i32,
+    rect: (i32, i32, i32, i32),
     font: HFONT,
 ) -> HWND {
     let class_w = win::wide(class);
@@ -145,10 +140,10 @@ unsafe fn child(
         PCWSTR(class_w.as_ptr()),
         PCWSTR(text_w.as_ptr()),
         WINDOW_STYLE(style | WS_CHILD.0 | WS_VISIBLE.0),
-        x,
-        y,
-        w,
-        h,
+        rect.0,
+        rect.1,
+        rect.2,
+        rect.3,
         Some(parent),
         Some(HMENU(id as isize as *mut core::ffi::c_void)),
         Some(win::hinstance()),
@@ -234,24 +229,12 @@ pub fn open(app: &Rc<RefCell<App>>) {
 
         let font = make_font(scale);
         let p = |v: i32| px(v, scale);
-        let lw = p(80);
         let edit_x = p(128);
         let edit_w = p(BASE_W - 14) - edit_x;
         let edit_h = p(24);
 
         let add_label = |id: i32, text: &str, x: i32, y: i32, w: i32, h: i32| {
-            child(
-                hwnd,
-                "STATIC",
-                id,
-                text,
-                0,
-                p(x),
-                p(y),
-                p(w),
-                p(h),
-                font,
-            )
+            child(hwnd, "STATIC", id, text, 0, (p(x), p(y), p(w), p(h)), font)
         };
         let _ = add_label(0, "API base URL", 14, 17, 112, 20);
         let base_url = child(
@@ -259,12 +242,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "EDIT",
             IDC_BASE_URL,
             "",
-            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32,
-            edit_x,
-            p(13),
-            edit_w,
-            edit_h,
-            font,
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32, (edit_x, p(13), edit_w, edit_h), font,
         );
         let _ = add_label(0, "API key (optional)", 14, 51, 112, 20);
         let api_key = child(
@@ -272,12 +250,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "EDIT",
             IDC_API_KEY,
             "",
-            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32 | ES_PASSWORD as u32,
-            edit_x,
-            p(47),
-            edit_w,
-            edit_h,
-            font,
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32 | ES_PASSWORD as u32, (edit_x, p(47), edit_w, edit_h), font,
         );
         let _ = add_label(0, "Model", 14, 85, 112, 20);
         let model = child(
@@ -285,36 +258,21 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "COMBOBOX",
             IDC_MODEL,
             "",
-            WS_TABSTOP.0 | WS_VSCROLL.0 | CBS_DROPDOWN as u32 | CBS_AUTOHSCROLL as u32,
-            edit_x,
-            p(81),
-            p(260),
-            p(240),
-            font,
+            WS_TABSTOP.0 | WS_VSCROLL.0 | CBS_DROPDOWN as u32 | CBS_AUTOHSCROLL as u32, (edit_x, p(81), p(260), p(240)), font,
         );
         let btn_fetch = child(
             hwnd,
             "BUTTON",
             IDC_FETCH,
             "Fetch models",
-            WS_TABSTOP.0 | BS_PUSHBUTTON as u32,
-            edit_x,
-            p(112),
-            p(108),
-            p(26),
-            font,
+            WS_TABSTOP.0 | BS_PUSHBUTTON as u32, (edit_x, p(112), p(108), p(26)), font,
         );
         let btn_test = child(
             hwnd,
             "BUTTON",
             IDC_TEST,
             "Test connection",
-            WS_TABSTOP.0 | BS_PUSHBUTTON as u32,
-            edit_x + p(116),
-            p(112),
-            p(118),
-            p(26),
-            font,
+            WS_TABSTOP.0 | BS_PUSHBUTTON as u32, (edit_x + p(116), p(112), p(118), p(26)), font,
         );
 
         let _ = add_label(0, "Timing", 14, 153, 112, 20);
@@ -323,12 +281,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "EDIT",
             IDC_DEBOUNCE,
             "",
-            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32 | ES_NUMBER as u32,
-            edit_x,
-            p(149),
-            p(64),
-            edit_h,
-            font,
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32 | ES_NUMBER as u32, (edit_x, p(149), p(64), edit_h), font,
         );
         let _ = add_label(
             0,
@@ -345,12 +298,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "EDIT",
             IDC_MAX_WORDS,
             "",
-            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32 | ES_NUMBER as u32,
-            edit_x,
-            p(181),
-            p(64),
-            edit_h,
-            font,
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32 | ES_NUMBER as u32, (edit_x, p(181), p(64), edit_h), font,
         );
         let _ = add_label(0, "max words per suggestion", edit_x + p(72), 185, 180, 20);
 
@@ -359,48 +307,28 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_ENABLED,
             "Enabled",
-            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32,
-            edit_x,
-            p(215),
-            p(120),
-            p(22),
-            font,
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32, (edit_x, p(215), p(120), p(22)), font,
         );
         let chk_typos = child(
             hwnd,
             "BUTTON",
             IDC_TYPOS,
             "Fix typos",
-            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32,
-            edit_x + p(126),
-            p(215),
-            p(120),
-            p(22),
-            font,
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32, (edit_x + p(126), p(215), p(120), p(22)), font,
         );
         let chk_style = child(
             hwnd,
             "BUTTON",
             IDC_STYLE,
             "Learn my style",
-            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32,
-            edit_x + p(252),
-            p(215),
-            p(140),
-            p(22),
-            font,
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32, (edit_x + p(252), p(215), p(140), p(22)), font,
         );
         let chk_autostart = child(
             hwnd,
             "BUTTON",
             IDC_AUTOSTART,
             "Start with Windows",
-            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32,
-            edit_x,
-            p(241),
-            p(180),
-            p(22),
-            font,
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32, (edit_x, p(241), p(180), p(22)), font,
         );
 
         let _ = add_label(
@@ -416,24 +344,14 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "STATIC",
             IDC_STATS,
             "",
-            0,
-            p(14),
-            p(292),
-            p(BASE_W - 28),
-            p(18),
-            font,
+            0, (p(14), p(292), p(BASE_W - 28), p(18)), font,
         );
         let lbl_status = child(
             hwnd,
             "STATIC",
             IDC_STATUS,
             "",
-            0,
-            p(14),
-            p(306),
-            p(250),
-            p(20),
-            font,
+            0, (p(14), p(306), p(250), p(20)), font,
         );
 
         let btn_cancel = child(
@@ -441,24 +359,14 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_CANCEL,
             "Cancel",
-            WS_TABSTOP.0 | BS_PUSHBUTTON as u32,
-            p(BASE_W - 14 - 180),
-            p(300),
-            p(86),
-            p(26),
-            font,
+            WS_TABSTOP.0 | BS_PUSHBUTTON as u32, (p(BASE_W - 14 - 180), p(300), p(86), p(26)), font,
         );
         let btn_save = child(
             hwnd,
             "BUTTON",
             IDC_SAVE,
             "Save",
-            WS_TABSTOP.0 | BS_DEFPUSHBUTTON as u32,
-            p(BASE_W - 14 - 88),
-            p(300),
-            p(88),
-            p(26),
-            font,
+            WS_TABSTOP.0 | BS_DEFPUSHBUTTON as u32, (p(BASE_W - 14 - 88), p(300), p(88), p(26)), font,
         );
 
         let ui = Box::new(SettingsUi {

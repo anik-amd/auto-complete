@@ -1,5 +1,3 @@
-
-
 use crate::api_worker::{ApiRequest, ApiWorker};
 use crate::autostart;
 use crate::events::{
@@ -145,7 +143,7 @@ pub struct App {
 }
 
 fn is_skipped_app(lower_name: &str) -> bool {
-    SKIPPED_APPS.iter().any(|s| *s == lower_name)
+    SKIPPED_APPS.contains(&lower_name)
 }
 
 fn foreground_hwnd() -> HWND {

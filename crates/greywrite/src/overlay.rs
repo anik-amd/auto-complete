@@ -1,5 +1,3 @@
-
-
 use crate::uia::{CaretRect, FontInfo};
 use crate::win;
 use windows::core::PCWSTR;
@@ -315,9 +313,10 @@ unsafe fn render_mask<F: FnOnce(HDC)>(w: i32, h: i32, draw: F) -> Vec<u8> {
         if !bits.is_null() && !mem.0.is_null() {
             let old = SelectObject(mem, HGDIOBJ(bmp.0));
             draw(mem);
-            GdiFlush();
+            let _ = GdiFlush();
             let src = std::slice::from_raw_parts(bits as *const u8, (w * h * 4) as usize);
-            for (i, px) in src.chunks_exact(4).enumerate() {
+            let (chunks, _) = src.as_chunks::<4>();
+            for (i, px) in chunks.iter().enumerate() {
                 let cov = px[0].max(px[1]).max(px[2]);
                 out[i] = cov;
             }
@@ -349,9 +348,9 @@ fn ghost_pixels(mask: &[u8], color: (u8, u8, u8), alpha_scale: f32) -> Vec<u8> {
 fn pill_pixels(bg_mask: &[u8], fg_mask: &[u8], bg: (u8, u8, u8), fg: (u8, u8, u8)) -> Vec<u8> {
     let n = bg_mask.len();
     let mut out = vec![0u8; n * 4];
-    for i in 0..n {
-        let cb = bg_mask[i] as u32;
-        let ct = fg_mask.get(i).copied().unwrap_or(0) as u32;
+    for (i, (&b, &t)) in bg_mask.iter().zip(fg_mask.iter()).enumerate() {
+        let cb = b as u32;
+        let ct = t as u32;
         let a_bg = (cb * 244) / 255;
         let a_fg = (ct * 255) / 255;
         let out_a = a_fg + (a_bg * (255 - a_fg)) / 255;
@@ -430,7 +429,7 @@ unsafe fn update_layered(hwnd: HWND, x: i32, y: i32, w: i32, h: i32, pixels: &[u
         if !bits.is_null() {
             let len = (w * h * 4) as usize;
             std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u8, len);
-            GdiFlush();
+            let _ = GdiFlush();
             let old = SelectObject(mem, HGDIOBJ(bmp.0));
             let dst = POINT { x, y };
             let size = SIZE { cx: w, cy: h };

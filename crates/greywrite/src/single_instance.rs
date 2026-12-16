@@ -1,5 +1,3 @@
-
-
 use crate::events::WM_APP_SHOW_SETTINGS;
 use crate::win;
 use windows::core::PCWSTR;

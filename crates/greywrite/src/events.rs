@@ -1,5 +1,3 @@
-
-
 use crate::win;
 use std::cell::Cell;
 use windows::Win32::Foundation::{HWND, LPARAM, WPARAM};

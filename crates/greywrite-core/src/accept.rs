@@ -1,5 +1,3 @@
-
-
 fn is_phrase_boundary(c: char) -> bool {
     matches!(c, '.' | '!' | '?' | ',' | ';' | ':' | '…' | '\n')
 }

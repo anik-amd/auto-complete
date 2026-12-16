@@ -1,5 +1,3 @@
-
-
 pub mod accept;
 pub mod api;
 pub mod config;
