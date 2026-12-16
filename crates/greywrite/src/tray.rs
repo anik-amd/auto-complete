@@ -4,7 +4,7 @@
 use crate::events::WM_APP_TRAY;
 use crate::win;
 use windows::core::PCWSTR;
-use windows::Win32::Foundation::{HWND, POINT};
+use windows::Win32::Foundation::{BOOL, HWND, POINT};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::Shell::{
     Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
@@ -51,7 +51,7 @@ pub fn create_icon(size: i32) -> HICON {
         GdiFlush();
         let mask_bmp = CreateBitmap(size, size, 1, 1, None);
         let info = ICONINFO {
-            fIcon: true.into(),
+            fIcon: BOOL(1),
             xHotspot: 0,
             yHotspot: 0,
             hbmMask: mask_bmp,
