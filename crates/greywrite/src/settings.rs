@@ -1,4 +1,4 @@
-//! Native Win32 settings window, built programmatically (no .rc resources).
+
 
 use crate::app::App;
 use crate::win;
@@ -187,7 +187,6 @@ fn register_class() {
     }
 }
 
-/// Open (or focus) the settings window for the running app.
 pub fn open(app: &Rc<RefCell<App>>) {
     let existing = app.borrow().settings_hwnd;
     if let Some(h) = existing {
@@ -205,7 +204,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
     let stats_text = app.borrow().stats.summary();
 
     unsafe {
-        // Outer window size from desired client size.
+
         let style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
         let mut rc = windows::Win32::Foundation::RECT {
             left: 0,
@@ -487,7 +486,6 @@ pub fn open(app: &Rc<RefCell<App>>) {
         let ptr = Box::into_raw(ui);
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, ptr as isize);
 
-        // Populate from the current config.
         let c = &(*ptr).controls;
         set_text(c.base_url, &cfg.base_url);
         set_text(c.api_key, &cfg.api_key);
@@ -545,7 +543,7 @@ unsafe fn on_command(ui: &SettingsUi, wparam: WPARAM) {
     let id = (wparam.0 & 0xFFFF) as i32;
     let code = ((wparam.0 >> 16) & 0xFFFF) as u32;
     if code != 0 {
-        // Only button clicks (BN_CLICKED == 0) matter.
+
         return;
     }
     let c = &ui.controls;

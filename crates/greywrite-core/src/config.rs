@@ -3,34 +3,33 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Default OpenLapwing local gateway endpoint.
 pub const DEFAULT_BASE_URL: &str = "http://127.0.0.1:8399/v1";
 pub const DEFAULT_MODEL: &str = "auto";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Config {
-    /// OpenAI-compatible base URL, e.g. `http://127.0.0.1:8399/v1`.
+
     pub base_url: String,
-    /// Optional bearer token. Empty for keyless local gateways.
+
     pub api_key: String,
-    /// Model id; `auto` lets OpenLapwing route.
+
     pub model: String,
     pub enabled: bool,
     pub fix_typos: bool,
     pub learn_style: bool,
-    /// Mirrors the HKCU Run registry value; maintained by the app.
+
     pub autostart: bool,
-    /// Pause after last edit before asking for a completion.
+
     pub debounce_ms: u64,
-    /// Upper bound on words in a completion.
+
     pub max_words: u32,
     pub temperature: f32,
-    /// Characters of text read before the caret.
+
     pub context_chars: usize,
-    /// Characters of text read after the caret.
+
     pub after_chars: usize,
-    /// HTTP timeout for completion requests.
+
     pub request_timeout_ms: u64,
 }
 
@@ -55,7 +54,7 @@ impl Default for Config {
 }
 
 impl Config {
-    /// Clamp values into sane ranges. Never trusts a hand-edited config file.
+
     pub fn sanitize(&mut self) {
         self.base_url = self.base_url.trim().to_string();
         if self.base_url.is_empty() {
@@ -78,13 +77,10 @@ impl Config {
     }
 
     pub fn max_tokens(&self) -> u32 {
-        // Roughly 1.6 tokens per word plus a small margin for punctuation.
+
         ((self.max_words as f32 * 2.0).ceil() as u32 + 6).clamp(12, 128)
     }
 
-    /// Load config from `path`. Returns `(config, existed)`. A corrupt file
-    /// yields defaults, but `existed` stays true so it is not mistaken for a
-    /// first run and overwritten without the user seeing Settings.
     pub fn load_or_default(path: &Path) -> (Config, bool) {
         match fs::read_to_string(path) {
             Ok(text) => {
@@ -109,7 +105,6 @@ impl Config {
     }
 }
 
-/// Directory holding config, stats and style files.
 pub fn data_dir() -> PathBuf {
     if let Ok(appdata) = std::env::var("APPDATA") {
         if !appdata.trim().is_empty() {

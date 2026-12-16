@@ -1,5 +1,4 @@
-//! Background completion worker. Requests carry a generation id; stale
-//! results (after the caret moved or overlay was dismissed) are dropped.
+
 
 use greywrite_core::{ChatMessage, Config, OpenAiClient};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -37,7 +36,6 @@ impl ApiWorker {
         Self { tx, latest }
     }
 
-    /// Mark `generation` as the only result the UI still cares about.
     pub fn set_generation(&self, generation: u64) {
         self.latest.store(generation, Ordering::SeqCst);
     }
@@ -51,7 +49,7 @@ impl ApiWorker {
 fn worker_main(rx: mpsc::Receiver<ApiRequest>, latest: Arc<AtomicU64>) {
     loop {
         let Ok(mut req) = rx.recv() else { break };
-        // Coalesce queued requests: only the newest one matters.
+
         while let Ok(next) = rx.try_recv() {
             req = next;
         }

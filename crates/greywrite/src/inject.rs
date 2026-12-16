@@ -1,4 +1,4 @@
-//! Synthetic input via SendInput. No global keyboard hook is installed.
+
 
 use windows::Win32::UI::Input::KeyboardAndMouse::*;
 
@@ -49,7 +49,6 @@ fn unicode_input(unit: u16, up: bool) -> INPUT {
     }
 }
 
-/// Type arbitrary Unicode text as KEYEVENTF_UNICODE keystrokes.
 pub fn send_unicode(text: &str) {
     let mut inputs = Vec::with_capacity(text.len() * 2);
     for unit in text.encode_utf16() {
@@ -68,7 +67,6 @@ pub fn send_backspaces(count: usize) {
     send(&inputs);
 }
 
-/// Press a key with optional modifiers help down simultaneously.
 pub fn tap_key(vk: VIRTUAL_KEY, ctrl: bool, shift: bool, alt: bool) {
     let mut inputs = Vec::new();
     if ctrl {
@@ -94,7 +92,6 @@ pub fn tap_key(vk: VIRTUAL_KEY, ctrl: bool, shift: bool, alt: bool) {
     send(&inputs);
 }
 
-/// Replay a hotkey press that belonged to the application (stale suggestion).
 pub fn forward_hotkey(hotkey_id: i32) {
     match hotkey_id {
         crate::hotkeys::HOTKEY_TAB => tap_key(VK_TAB, false, false, false),
@@ -107,8 +104,6 @@ pub fn forward_hotkey(hotkey_id: i32) {
     }
 }
 
-/// Replace `teh ` with `the `: delete the typed word (and the trailing space
-/// that triggered the pill), then type the correction followed by a space.
 pub fn apply_typo_fix(backspaces: usize, replacement: &str) {
     send_backspaces(backspaces);
     send_unicode(replacement);

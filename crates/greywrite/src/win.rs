@@ -1,5 +1,4 @@
 #![allow(dead_code)]
-//! Small Win32 helpers shared by the app modules.
 
 use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::Foundation::*;
@@ -54,7 +53,6 @@ pub fn class_name(hwnd: HWND) -> String {
     }
 }
 
-/// File name (e.g. `notepad.exe`) of the process owning `pid`.
 pub fn process_exe_name(pid: u32) -> String {
     if pid == 0 {
         return String::new();
@@ -80,7 +78,6 @@ pub fn process_exe_name(pid: u32) -> String {
     }
 }
 
-/// Process id owning a top-level window.
 pub fn window_pid(hwnd: HWND) -> u32 {
     let mut pid = 0u32;
     unsafe {
@@ -101,7 +98,6 @@ pub fn is_valid_hwnd(h: HWND) -> bool {
     !h.0.is_null()
 }
 
-/// Parse a positive integer command-line value.
 pub fn parse_arg_u64(args: &[String], name: &str) -> Option<u64> {
     args.windows(2)
         .find(|w| w[0] == name)

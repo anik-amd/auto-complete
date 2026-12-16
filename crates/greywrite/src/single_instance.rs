@@ -1,5 +1,4 @@
-//! Single-instance guard. A second launch asks the running instance to open
-//! its Settings window.
+
 
 use crate::events::WM_APP_SHOW_SETTINGS;
 use crate::win;
@@ -25,8 +24,6 @@ impl Drop for SingleInstance {
     }
 }
 
-/// Returns `Ok(Some(guard))` for the first instance, `Ok(None)` if another
-/// instance already owns the mutex.
 pub fn acquire() -> Result<Option<SingleInstance>, String> {
     unsafe {
         let name = win::wide(MUTEX_NAME);
@@ -44,7 +41,6 @@ pub fn acquire() -> Result<Option<SingleInstance>, String> {
     }
 }
 
-/// Ask the already-running instance to show Settings.
 pub fn signal_existing() {
     unsafe {
         let class = win::wide(HIDDEN_WINDOW_CLASS);

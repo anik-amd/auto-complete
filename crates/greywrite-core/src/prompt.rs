@@ -18,10 +18,6 @@ impl ChatMessage {
 const MAX_EXAMPLES: usize = 6;
 const MAX_EXAMPLE_CHARS: usize = 180;
 
-/// Build the chat messages for an inline continuation request.
-///
-/// `examples` are previously accepted continuations used as lightweight
-/// few-shot style hints (empty when style learning is off).
 pub fn build_messages(
     before: &str,
     after: &str,
@@ -94,7 +90,6 @@ pub fn truncate_chars(s: &str, max: usize) -> &str {
     }
 }
 
-/// Keep the last `max` characters of `s` (used for text before the caret).
 pub fn tail_chars(s: &str, max: usize) -> &str {
     let count = s.chars().count();
     if count <= max {
@@ -107,7 +102,6 @@ pub fn tail_chars(s: &str, max: usize) -> &str {
     }
 }
 
-/// Keep the first `max` characters of `s` (used for text after the caret).
 pub fn head_chars(s: &str, max: usize) -> &str {
     truncate_chars(s, max)
 }

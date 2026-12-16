@@ -1,6 +1,4 @@
-//! Platform-free core for Greywrite: config, prompt building, output fitting,
-//! trigger policy, local typo engine, acceptance splitting, style memory,
-//! stats and the OpenAI-compatible HTTP client.
+
 
 pub mod accept;
 pub mod api;
@@ -19,7 +17,6 @@ pub use prompt::{build_messages, ChatMessage};
 pub use style::StyleStore;
 pub use typo::{check_typo, TypoFix};
 
-/// Quick self-check used by `greywrite --selftest` and CI smoke tests.
 pub fn selftest() -> Result<(), String> {
     let cfg = Config::default();
     cfg.clone().sanitize();

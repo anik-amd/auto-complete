@@ -1,4 +1,4 @@
-//! Minimal OpenAI-compatible HTTP client (chat completions + models).
+
 
 use crate::config::Config;
 use crate::prompt::ChatMessage;
@@ -25,8 +25,6 @@ impl fmt::Display for ApiError {
 
 impl std::error::Error for ApiError {}
 
-/// Resolve an API path (`chat/completions` or `models`) against a base URL.
-/// Accepts `http://host:port`, `http://host:port/v1`, or a copied endpoint URL.
 pub fn endpoint(base_url: &str, path: &str) -> String {
     let mut base = base_url.trim().trim_end_matches('/').to_string();
     for suffix in ["/chat/completions", "/models", "/completions"] {
@@ -116,7 +114,6 @@ impl OpenAiClient {
             .map_err(|e| ApiError::Network(e.to_string()))
     }
 
-    /// Request a chat completion and return the raw first-choice content.
     pub fn complete(
         &self,
         messages: &[ChatMessage],
@@ -158,7 +155,6 @@ impl OpenAiClient {
         Ok(content)
     }
 
-    /// List model ids available at the configured endpoint.
     pub fn list_models(&self) -> Result<Vec<String>, ApiError> {
         let url = endpoint(&self.base_url, "models");
         let client = self.http()?;
@@ -202,8 +198,6 @@ mod tests {
     use std::net::TcpListener;
     use std::thread;
 
-    /// One-shot mock HTTP server. Returns `(base_url, handle)` where the handle
-    /// yields the raw request (headers + body).
     fn spawn_mock(
         status: &'static str,
         body: &'static str,
@@ -345,7 +339,7 @@ mod tests {
 
     #[test]
     fn connection_refused_is_network_error() {
-        // Bind then drop to get a port that is very likely closed.
+
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         drop(listener);

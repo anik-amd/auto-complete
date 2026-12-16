@@ -1,5 +1,4 @@
-//! Out-of-context WinEvent hooks. They never carry typed text; they only post
-//! a lightweight "activity happened" message to the hidden app window.
+
 
 use crate::win;
 use std::cell::Cell;

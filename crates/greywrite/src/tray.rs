@@ -1,5 +1,4 @@
-//! Tray icon and popup menu. The icon is drawn at runtime so the binary ships
-//! without an embedded .ico resource.
+
 
 use crate::events::WM_APP_TRAY;
 use windows::core::{BOOL, PCWSTR};
@@ -17,8 +16,6 @@ pub const ID_PAUSE: u32 = 1002;
 pub const ID_AUTOSTART: u32 = 1003;
 pub const ID_EXIT: u32 = 1004;
 
-/// Build a 32x32 / 16x16 icon: dark rounded square with a light caret and
-/// three text lines. Pixels are generated analytically (no font needed).
 pub fn create_icon(size: i32) -> HICON {
     unsafe {
         let pixels = icon_pixels(size);
@@ -73,7 +70,7 @@ fn icon_pixels(size: i32) -> Vec<u8> {
 
     for py in 0..size {
         for px in 0..size {
-            // Sample in a 32-unit design space.
+
             let ux = (px as f32 + 0.5) / s * 32.0;
             let uy = (py as f32 + 0.5) / s * 32.0;
             let a_bg = rounded_rect_coverage(ux, uy, 1.0, 1.0, 31.0, 31.0, 7.0);
@@ -81,12 +78,12 @@ fn icon_pixels(size: i32) -> Vec<u8> {
                 continue;
             }
             let mut rgb = (bg.0 as f32, bg.1 as f32, bg.2 as f32);
-            // Caret bar.
+
             let c = rect_coverage(ux, uy, 10.0, 8.0, 14.0, 24.0);
             if c > 0.0 {
                 rgb = mix(rgb, caret, c);
             }
-            // Text lines.
+
             let l1 = rect_coverage(ux, uy, 17.0, 9.5, 25.0, 12.5);
             if l1 > 0.0 {
                 rgb = mix(rgb, accent, l1);
@@ -126,7 +123,6 @@ fn rect_coverage(x: f32, y: f32, x0: f32, y0: f32, x1: f32, y1: f32) -> f32 {
     (0.5 - d).clamp(0.0, 1.0)
 }
 
-/// Signed-distance coverage for a rounded rectangle.
 fn rounded_rect_coverage(x: f32, y: f32, x0: f32, y0: f32, x1: f32, y1: f32, r: f32) -> f32 {
     let cx = (x0 + x1) * 0.5;
     let cy = (y0 + y1) * 0.5;
@@ -180,7 +176,6 @@ pub fn remove(hwnd: HWND) {
     }
 }
 
-/// Show the tray menu at the cursor and return the chosen command id.
 pub fn show_menu(hwnd: HWND, paused: bool, autostart: bool) -> u32 {
     unsafe {
         let Ok(menu) = CreatePopupMenu() else {

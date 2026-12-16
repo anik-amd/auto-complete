@@ -1,4 +1,4 @@
-//! Tray application state, hidden message window, timers and event handling.
+
 
 use crate::api_worker::{ApiRequest, ApiWorker};
 use crate::autostart;
@@ -41,7 +41,6 @@ const TIMER_FALLBACK: usize = 2;
 const TIMER_VERIFY: usize = 3;
 const TIMER_EXIT: usize = 99;
 
-/// Processes where inline completion should never appear.
 const SKIPPED_APPS: &[&str] = &[
     "greywrite.exe",
     "keepass.exe",
@@ -104,9 +103,9 @@ struct Pending {
     before: String,
     after: String,
     sig: u64,
-    /// Text to avoid repeating when the user asks for a different suggestion.
+
     avoid: Option<String>,
-    /// Number of duplicate-avoidance retries already spent.
+
     retries: u8,
 }
 
@@ -158,7 +157,6 @@ pub fn run(opts: GuiOptions) -> Result<(), String> {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
 
-    // Single instance: a second launch just asks the first one to open Settings.
     let _guard = match single_instance::acquire()? {
         Some(guard) => guard,
         None => {
@@ -171,7 +169,7 @@ pub fn run(opts: GuiOptions) -> Result<(), String> {
     let (config, existed) = Config::load_or_default(&cfg_path);
     let first_run = !existed;
     if first_run {
-        // Persist defaults so closing Settings on first run does not repeat it.
+
         let _ = config.save(&cfg_path);
     }
     if config.autostart {
@@ -186,7 +184,6 @@ pub fn run(opts: GuiOptions) -> Result<(), String> {
 
     let overlay = Overlay::create()?;
 
-    // Hidden top-level window: receives WinEvent/tray messages and owns timers.
     let class_w = win::wide(HIDDEN_WINDOW_CLASS);
     let title_w = win::wide("Greywrite");
     unsafe {
@@ -292,7 +289,6 @@ pub fn run(opts: GuiOptions) -> Result<(), String> {
         }
     }
 
-    // Tear down the settings window outside of any borrow.
     let settings_hwnd = app.borrow_mut().settings_hwnd.take();
     if let Some(h) = settings_hwnd {
         unsafe {
@@ -614,7 +610,6 @@ impl App {
         shown
     }
 
-    /// Re-render the current suggestion after the caret moved slightly.
     fn rerender_active(&mut self) -> bool {
         let Some(active) = self.active.take() else {
             return false;
@@ -648,8 +643,7 @@ impl App {
                 else {
                     return;
                 };
-                // "Change suggestion": if the model repeated itself, retry once
-                // with a hotter sample before showing anything.
+
                 if pending.avoid.as_deref() == Some(text.as_str()) && pending.retries == 0 {
                     let temp = (self.config.temperature + 0.95).clamp(0.8, 1.3);
                     self.request_completion(&pending.ctx, pending.sig, pending.avoid, 1, temp);
@@ -724,7 +718,7 @@ impl App {
             None => false,
         };
         if !valid {
-            // The suggestion no longer matches the field: replay the key.
+
             inject::forward_hotkey(id);
             self.stop_suggestion();
             let _ = self.bump();
@@ -752,13 +746,13 @@ impl App {
             }
             Active::Suggestion { text, ctx, sig } => {
                 if id == HOTKEY_SHIFT_RIGHT {
-                    // Ask again for the same context with a different sample.
+
                     self.stop_suggestion();
                     let temp = (self.config.temperature + 0.45).clamp(0.7, 1.2);
                     self.request_completion(&ctx, sig, Some(text), 0, temp);
                     return;
                 }
-                // Right Arrow (inline mode) behaves like Tab: accept a phrase.
+
                 let (chunk, rest) = if id == HOTKEY_TAB || id == HOTKEY_RIGHT {
                     accept::next_phrase(&text)
                 } else {
@@ -769,7 +763,7 @@ impl App {
                 }
                 let chunk = chunk.to_string();
                 let rest = rest.to_string();
-                // Hide before typing so the ghost never lingers over changed text.
+
                 self.overlay.hide();
                 inject::send_unicode(&chunk);
                 self.stats.accepted += 1;
@@ -783,7 +777,7 @@ impl App {
                     self.arm_fallback_refresh();
                     return;
                 }
-                // Wait briefly for the target's UIA text to reflect the chunk.
+
                 let old_hwnd = ctx.hwnd;
                 let mut settled: Option<Context> = None;
                 for attempt in 0..8 {

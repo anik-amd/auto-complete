@@ -1,5 +1,4 @@
-//! UI Automation reader thread. Owns the `IUIAutomation2` instance in an MTA
-//! apartment, applies short COM timeouts, and reads the focused text field.
+
 
 use crate::win;
 use serde::Serialize;
@@ -40,7 +39,7 @@ pub struct FontInfo {
     pub name: String,
     pub size_pt: f32,
     pub weight: i32,
-    /// COLORREF (0x00BBGGRR).
+
     pub color: u32,
     pub has_color: bool,
     pub has_font: bool,
@@ -64,8 +63,7 @@ pub struct Context {
 }
 
 impl Context {
-    /// Caret rectangle with pragmatic fallbacks for providers that do not
-    /// report caret geometry.
+
     pub fn effective_caret(&self) -> Option<CaretRect> {
         if let Some(c) = self.caret {
             if c.h > 0 {
@@ -106,12 +104,11 @@ pub enum ReadCmd {
     },
 }
 
-/// Spawn the reader thread. Returns immediately; commands are queued on `rx`.
 pub fn spawn_reader(rx: Receiver<ReadCmd>) {
     let _ = thread::Builder::new()
         .name("greywrite-uia".to_string())
         .spawn(move || {
-            // UIA is COM: initialize this reader thread as a multi-threaded apartment.
+
             let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
             let automation: Result<IUIAutomation2, _> =
                 unsafe { CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER) };
@@ -125,7 +122,7 @@ pub fn spawn_reader(rx: Receiver<ReadCmd>) {
                 }
                 Err(e) => {
                     eprintln!("greywrite: failed to create UIAutomation: {e}");
-                    // Drain commands so senders do not block forever.
+
                     while let Ok(cmd) = rx.recv() {
                         if let ReadCmd::Sync { reply, .. } = cmd {
                             let _ = reply.send(Err("UIAutomation unavailable".to_string()));
@@ -136,7 +133,7 @@ pub fn spawn_reader(rx: Receiver<ReadCmd>) {
             };
 
             while let Ok(first) = rx.recv() {
-                // Coalesce queued requests: the newest one wins.
+
                 let mut cmd = first;
                 while let Ok(next) = rx.try_recv() {
                     if let ReadCmd::Sync { reply, .. } = cmd {
@@ -159,7 +156,7 @@ pub fn spawn_reader(rx: Receiver<ReadCmd>) {
                         }
                         .is_err()
                         {
-                            // Window gone: reclaim the box.
+
                             unsafe {
                                 drop(Box::from_raw(ptr));
                             }
@@ -223,7 +220,7 @@ fn read_context(automation: &IUIAutomation2, limits: Limits) -> Result<Context, 
         ctx.has_text_pattern = true;
         let before = read_before(&caret, limits.context_chars).unwrap_or_default();
         let after = read_after(&caret, limits.after_chars).unwrap_or_default();
-        // Providers occasionally ignore the range unit; enforce the caps here.
+
         let before_chars: Vec<char> = before.chars().collect();
         let skip = before_chars.len().saturating_sub(limits.context_chars);
         ctx.before = before_chars[skip..].iter().collect();
@@ -231,7 +228,7 @@ fn read_context(automation: &IUIAutomation2, limits: Limits) -> Result<Context, 
         ctx.caret = caret_rect(&caret);
         ctx.font = read_font(&caret);
         if !ctx.font.has_font {
-            // Some providers only expose attributes on a non-degenerate range.
+
             if let Ok(r) = caret.Clone() {
                 let _ = r.MoveEndpointByUnit(TextPatternRangeEndpoint_End, TextUnit_Character, 1);
                 let expanded = read_font(&r);
@@ -317,7 +314,7 @@ fn plausible_rect(r: &(f64, f64, f64, f64)) -> bool {
 }
 
 unsafe fn caret_rect(caret: &IUIAutomationTextRange) -> Option<CaretRect> {
-    // 1. Rect of the next character: its left/top edge is the caret position.
+
     if let Ok(r) = caret.Clone() {
         if r.MoveEndpointByRange(
             TextPatternRangeEndpoint_Start,
@@ -344,7 +341,7 @@ unsafe fn caret_rect(caret: &IUIAutomationTextRange) -> Option<CaretRect> {
             }
         }
     }
-    // 2. Directly ask the (possibly degenerate) caret range.
+
     if let Some(rects) = bounding_rects(caret) {
         if let Some(rect) = rects.into_iter().find(plausible_rect) {
             return Some(CaretRect {
@@ -355,7 +352,7 @@ unsafe fn caret_rect(caret: &IUIAutomationTextRange) -> Option<CaretRect> {
             });
         }
     }
-    // 3. Rect of the previous character: caret sits at its right edge.
+
     if let Ok(r) = caret.Clone() {
         if r.MoveEndpointByRange(
             TextPatternRangeEndpoint_End,
@@ -385,8 +382,6 @@ unsafe fn caret_rect(caret: &IUIAutomationTextRange) -> Option<CaretRect> {
     None
 }
 
-/// Read `[left, top, width, height, ...]` doubles from a SAFEARRAY and always
-/// destroy it afterwards.
 unsafe fn bounding_rects(range: &IUIAutomationTextRange) -> Option<Vec<(f64, f64, f64, f64)>> {
     let raw = range.GetBoundingRectangles().ok()?;
     if raw.is_null() {

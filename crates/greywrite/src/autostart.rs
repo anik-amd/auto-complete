@@ -1,4 +1,4 @@
-//! "Start with Windows" via HKCU\...\Run (no admin rights required).
+
 
 use crate::win;
 use windows::core::PCWSTR;

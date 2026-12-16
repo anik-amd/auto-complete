@@ -1,5 +1,4 @@
-//! Dynamic global hotkeys. Accept keys are registered only while a suggestion
-//! is visible; the manual trigger stays registered while the app is running.
+
 
 use windows::Win32::Foundation::HWND;
 use windows::Win32::UI::Input::KeyboardAndMouse::{
@@ -47,13 +46,6 @@ impl Hotkeys {
         self.manual_registered
     }
 
-    /// Grab the accept keys while a suggestion is visible.
-    ///
-    /// `inline` is true when the ghost sits at the end of the text (no text
-    /// after the caret). Only then do the bare Right Arrow (accept) and
-    /// Shift+Right (regenerate) get registered, so the caret keys keep their
-    /// native behavior when a pill floats beside existing text. Tab remains a
-    /// fallback accept key in both modes.
     pub fn register_accept(&mut self, hwnd: HWND, inline: bool) -> bool {
         if self.accept_registered && self.accept_inline == inline {
             return true;

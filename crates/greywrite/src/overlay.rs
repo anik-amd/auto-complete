@@ -1,6 +1,4 @@
-//! Layered, click-through overlay window. Renders either ghost text at the
-//! caret (same font as the field, semi-transparent) or a dark rounded pill
-//! when text follows the caret or the field font is unknown.
+
 
 use crate::uia::{CaretRect, FontInfo};
 use crate::win;
@@ -55,7 +53,7 @@ impl Overlay {
                 lpszClassName: PCWSTR(class_w.as_ptr()),
                 hIconSm: HICON(std::ptr::null_mut()),
             };
-            // Ignore failure: class may already be registered.
+
             RegisterClassExW(&wc);
             let ex_style = WS_EX_LAYERED
                 | WS_EX_TRANSPARENT
@@ -290,8 +288,6 @@ unsafe fn measure_text(font: HFONT, text: &str) -> Option<(i32, i32)> {
     }
 }
 
-/// Render white-on-black coverage using GDI into a 32bpp DIB and return the
-/// per-pixel coverage (0..=255), row-major, top-down.
 unsafe fn render_mask<F: FnOnce(HDC)>(w: i32, h: i32, draw: F) -> Vec<u8> {
     let w = w.max(1);
     let h = h.max(1);
@@ -406,7 +402,6 @@ unsafe fn monitor_work_area(x: i32, y: i32) -> Option<(i32, i32, i32, i32)> {
     }
 }
 
-/// Push premultiplied BGRA pixels (top-down) into a layered window.
 unsafe fn update_layered(hwnd: HWND, x: i32, y: i32, w: i32, h: i32, pixels: &[u8]) -> bool {
     if w <= 0 || h <= 0 || pixels.len() < (w * h * 4) as usize {
         return false;
@@ -441,10 +436,10 @@ unsafe fn update_layered(hwnd: HWND, x: i32, y: i32, w: i32, h: i32, pixels: &[u
             let size = SIZE { cx: w, cy: h };
             let src = POINT { x: 0, y: 0 };
             let blend = BLENDFUNCTION {
-                BlendOp: 0, // AC_SRC_OVER
+                BlendOp: 0,
                 BlendFlags: 0,
                 SourceConstantAlpha: 255,
-                AlphaFormat: 1, // AC_SRC_ALPHA
+                AlphaFormat: 1,
             };
             let _ = SetWindowPos(
                 hwnd,

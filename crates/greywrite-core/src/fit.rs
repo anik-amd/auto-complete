@@ -1,9 +1,7 @@
-//! Turn raw model output into a safe inline continuation.
+
 
 const MAX_SUGGESTION_CHARS: usize = 240;
 
-/// Clean `raw` into at most `max_words` words that can be typed at the caret
-/// between `before` and `after`. Returns `None` when nothing useful remains.
 pub fn clean_completion(raw: &str, before: &str, after: &str, max_words: u32) -> Option<String> {
     let line = extract_line(raw)?;
     let mut text = line.trim().to_string();
@@ -11,7 +9,6 @@ pub fn clean_completion(raw: &str, before: &str, after: &str, max_words: u32) ->
         return None;
     }
 
-    // Word cap (also collapses internal runs of spaces).
     let cap = max_words.clamp(1, 64) as usize;
     let words: Vec<&str> = text.split_whitespace().take(cap).collect();
     if words.is_empty() {
@@ -19,14 +16,10 @@ pub fn clean_completion(raw: &str, before: &str, after: &str, max_words: u32) ->
     }
     text = words.join(" ");
 
-    // Drop a leading word repeated from the end of `before`
-    // (e.g. before "I want to go " + "go home" -> "home").
     if let Some(s) = drop_repeated_first_word(&text, before) {
         text = s;
     }
 
-    // If the model just restated the text that already follows the caret,
-    // there is nothing safe to insert without replacing text.
     if restates_after(&text, after) {
         return None;
     }
@@ -51,9 +44,6 @@ pub fn clean_completion(raw: &str, before: &str, after: &str, max_words: u32) ->
     }
 }
 
-/// Pick the first meaningful line from raw model output, skipping markdown
-/// fences, blank lines and a leading `Continuation:` label. Strips one pair
-/// of wrapping quotes/backticks.
 fn extract_line(raw: &str) -> Option<String> {
     let normalized = raw.replace("\r\n", "\n").replace('\r', "\n");
     let mut chosen: Option<String> = None;
@@ -76,7 +66,7 @@ fn extract_line(raw: &str) -> Option<String> {
     }
     let mut line = chosen?;
     line = strip_wrapping_quotes(&line).trim().to_string();
-    // A trailing closing fence glued to text, e.g. "hello```".
+
     if let Some(idx) = line.rfind("```") {
         if line[idx..].trim() == "```" {
             line = line[..idx].trim_end().to_string();
@@ -156,8 +146,7 @@ fn restates_after(suggestion: &str, after: &str) -> bool {
     }
     let a_first = a.chars().next().unwrap_or(' ');
     if !(a_first.is_alphabetic() || a_first.is_numeric()) {
-        // Punctuation right at the caret: the suggestion may legitimately
-        // end right before it; only compare full textual overlap below.
+
         let s_trim = suggestion.trim_start();
         let a_compact: String = a.chars().filter(|c| !c.is_whitespace()).collect();
         let s_compact: String = s_trim
@@ -174,8 +163,7 @@ fn restates_after(suggestion: &str, after: &str) -> bool {
     {
         return true;
     }
-    // Suggestion spans into the following text, e.g. after "go home now",
-    // suggestion "go home now please".
+
     let a_compact: String = after.split_whitespace().collect::<Vec<_>>().join(" ");
     let s_compact = suggestion.trim();
     if a_compact.chars().count() >= 2 && s_compact.len() > a_compact.len() {
@@ -188,8 +176,6 @@ fn restates_after(suggestion: &str, after: &str) -> bool {
     false
 }
 
-/// If the suggestion ends with the words that begin `after`, cut that tail so
-/// accepting it does not duplicate the following text.
 fn trim_overlap_with_after(suggestion: &str, after: &str) -> String {
     let a_words = after_words(after);
     if a_words.is_empty() {
@@ -204,7 +190,7 @@ fn trim_overlap_with_after(suggestion: &str, after: &str) -> String {
     for k in (2..=max_k).rev() {
         let tail = &s_words[s_words.len() - k..];
         let prefix = &a_words[..k];
-        // Compare ignoring trailing punctuation on the words.
+
         let same = tail
             .iter()
             .zip(prefix)
@@ -227,8 +213,6 @@ fn trim_word_punct(w: &str) -> &str {
     w.trim_matches(|c: char| !c.is_alphanumeric() && c != '\'')
 }
 
-/// If the cleaned suggestion ends with the final words of `before`, remove the
-/// repeated tail (guards against "I want to want to").
 fn trim_repeated_tail(suggestion: &str, before: &str) -> String {
     let b_words: Vec<&str> = before.split_whitespace().collect();
     let mut s_words: Vec<&str> = suggestion.split_whitespace().collect();
@@ -239,7 +223,7 @@ fn trim_repeated_tail(suggestion: &str, before: &str) -> String {
     if last_b.chars().count() >= 2 && s_words.len() >= 2 {
         let last_s = s_words[s_words.len() - 1];
         if trim_word_punct(last_b).eq_ignore_ascii_case(trim_word_punct(last_s)) {
-            // Only trim if the whole suggestion equals the sentence tail.
+
             let n = s_words.len();
             let b_tail = &b_words[b_words.len().saturating_sub(n)..];
             let same = b_tail
@@ -354,7 +338,7 @@ mod tests {
 
     #[test]
     fn avoids_duplicating_text_after_caret() {
-        // Restating the following words is rejected outright.
+
         assert_eq!(
             clean_completion("go home", "I want to ", "go home.", 8),
             None
@@ -363,12 +347,12 @@ mod tests {
             clean_completion("go home now", "I want to ", "go home.", 8),
             None
         );
-        // Overlapping tail is trimmed.
+
         assert_eq!(
             clean_completion("quickly go home", "I will ", "go home.", 8).as_deref(),
             Some(" quickly")
         );
-        // Normal insertion before punctuation is untouched.
+
         assert_eq!(
             clean_completion("quickly", "I will ", " go home.", 8).as_deref(),
             Some("quickly")

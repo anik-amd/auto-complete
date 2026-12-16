@@ -28,7 +28,6 @@ function Trim-Newlines([string]$s) {
     return $s.TrimEnd([char[]]"`r`n")
 }
 
-# Reserve a free loopback port, then hand it to the mock server job.
 $probeListener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
 $probeListener.Start()
 $port = ([System.Net.IPEndPoint]$probeListener.LocalEndpoint).Port

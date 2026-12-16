@@ -1,6 +1,4 @@
-//! Split a suggestion into acceptance chunks.
-//!
-//! Tab accepts the next phrase; Ctrl+Right / Shift+Tab accepts one word.
+
 
 fn is_phrase_boundary(c: char) -> bool {
     matches!(c, '.' | '!' | '?' | ',' | ';' | ':' | '…' | '\n')
@@ -10,10 +8,6 @@ fn is_closer(c: char) -> bool {
     matches!(c, '"' | '\'' | ')' | ']' | '}' | '»' | '”' | '’')
 }
 
-/// Returns `(chunk, rest)`. The chunk ends after the first clause/sentence
-/// punctuation mark that is followed by whitespace or end of text (including
-/// any closing quotes/brackets). If there is no boundary the whole text is
-/// returned as one chunk.
 pub fn next_phrase(text: &str) -> (&str, &str) {
     let chars: Vec<(usize, char)> = text.char_indices().collect();
     let mut i = 0;
@@ -21,7 +15,7 @@ pub fn next_phrase(text: &str) -> (&str, &str) {
         let (_, c) = chars[i];
         if is_phrase_boundary(c) {
             let mut end_i = i;
-            // Absorb closing quotes/brackets directly after punctuation.
+
             while end_i + 1 < chars.len() && is_closer(chars[end_i + 1].1) {
                 end_i += 1;
             }
@@ -36,12 +30,9 @@ pub fn next_phrase(text: &str) -> (&str, &str) {
     (text, "")
 }
 
-/// Returns `(chunk, rest)` for one word acceptance. Leading whitespace and
-/// whitespace following the word are included in the chunk so the caret lands
-/// at the start of the next word.
 pub fn next_word(text: &str) -> (&str, &str) {
     let mut iter = text.char_indices().peekable();
-    // Leading whitespace.
+
     let mut start_next: Option<usize> = None;
     while let Some(&(idx, c)) = iter.peek() {
         if c.is_whitespace() {
@@ -54,11 +45,11 @@ pub fn next_word(text: &str) -> (&str, &str) {
     let Some(word_start) = start_next else {
         return (text, "");
     };
-    // Skip the word itself (non-whitespace run).
+
     let mut end = text.len();
     while let Some(&(idx, c)) = iter.peek() {
         if c.is_whitespace() {
-            // Consume the whitespace run after the word.
+
             let mut ws_end = idx + c.len_utf8();
             iter.next();
             while let Some(&(next_idx, nc)) = iter.peek() {
@@ -79,8 +70,6 @@ pub fn next_word(text: &str) -> (&str, &str) {
     (&text[..end], &text[end..])
 }
 
-/// Number of Backspace presses needed to delete `word` plus the single
-/// trailing space that triggered the typo pill.
 pub fn backspaces_for_typo(word: &str) -> usize {
     word.chars().count() + 1
 }

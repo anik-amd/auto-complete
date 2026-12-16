@@ -1,11 +1,8 @@
-//! Local typo engine: flags a misspelled word after a trailing space and
-//! suggests the most frequent dictionary word one edit away (Damerau-Levenshtein
-//! distance 1: transposition, substitution, deletion or insertion).
+
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-/// Top-10k English words in frequency order (most frequent first).
 const WORDS_TXT: &str = include_str!("../data/words.txt");
 
 fn dictionary() -> &'static HashMap<&'static str, u32> {
@@ -22,12 +19,10 @@ fn dictionary() -> &'static HashMap<&'static str, u32> {
     })
 }
 
-/// True when `word` (ASCII lowercase) is in the embedded dictionary.
 pub fn is_known_word(word: &str) -> bool {
     dictionary().contains_key(word)
 }
 
-/// Common contractions missing from the plain-word list.
 const CONTRACTIONS: &[(&str, &str)] = &[
     ("dont", "don't"),
     ("cant", "can't"),
@@ -56,20 +51,18 @@ const CONTRACTIONS: &[(&str, &str)] = &[
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TypoFix {
-    /// The misspelled token as typed (case preserved).
+
     pub original: String,
-    /// Suggested correction (case preserved).
+
     pub replacement: String,
 }
 
-/// Inspect text before the caret. A typo pill is produced only when the text
-/// ends with exactly one space after an unknown alphabetic token.
 pub fn check_typo(before: &str) -> Option<TypoFix> {
     let head = before.strip_suffix(' ')?;
     if head.is_empty() {
         return None;
     }
-    // Double space or newline before the token: not a word just finished.
+
     if head
         .chars()
         .last()
@@ -90,14 +83,14 @@ pub fn check_typo(before: &str) -> Option<TypoFix> {
     if !(3..=20).contains(&token.len()) {
         return None;
     }
-    // Token must start at a word boundary.
+
     if start > 0 {
         let prev = head[..start].chars().last().unwrap();
         if !(prev.is_whitespace() || matches!(prev, '(' | '[' | '{' | '"' | '\'')) {
             return None;
         }
     }
-    // Skip ALL-CAPS acronyms ("NASA", "HELO").
+
     if token.chars().filter(|c| c.is_ascii_uppercase()).count() >= 2 {
         return None;
     }
@@ -129,8 +122,6 @@ fn match_case(original: &str, replacement: &str) -> String {
     }
 }
 
-/// All dictionary words at edit distance 1 from `word`, choosing the most
-/// frequent one (lowest rank in the embedded frequency list).
 fn best_candidate(word: &str) -> Option<String> {
     let dict = dictionary();
     let letters: Vec<u8> = word.bytes().collect();
@@ -150,7 +141,6 @@ fn best_candidate(word: &str) -> Option<String> {
         }
     };
 
-    // Transpositions (adjacent swap).
     for i in 0..n.saturating_sub(1) {
         if letters[i] == letters[i + 1] {
             continue;
@@ -159,7 +149,7 @@ fn best_candidate(word: &str) -> Option<String> {
         cand.swap(i, i + 1);
         consider(cand);
     }
-    // Substitutions.
+
     for i in 0..n {
         let orig = letters[i];
         for b in b'a'..=b'z' {
@@ -171,7 +161,7 @@ fn best_candidate(word: &str) -> Option<String> {
             consider(cand);
         }
     }
-    // Deletions (typed an extra letter).
+
     if n >= 4 {
         for i in 0..n {
             let mut cand = letters.clone();
@@ -179,7 +169,7 @@ fn best_candidate(word: &str) -> Option<String> {
             consider(cand);
         }
     }
-    // Insertions (missed a letter).
+
     for i in 0..=n {
         for b in b'a'..=b'z' {
             let mut cand = letters.clone();

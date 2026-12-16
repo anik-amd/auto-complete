@@ -1,5 +1,4 @@
-//! Lightweight style memory: a capped ring of accepted continuation chunks
-//! used as few-shot examples in the prompt.
+
 
 use serde::{Deserialize, Serialize};
 use std::fs;
@@ -13,7 +12,7 @@ const MIN_SAMPLE_CHARS: usize = 8;
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct StyleStore {
-    /// Oldest first, newest last.
+
     pub samples: Vec<String>,
 }
 
@@ -46,7 +45,6 @@ impl StyleStore {
         fs::rename(&tmp, path)
     }
 
-    /// Record an accepted suggestion chunk. Returns true when stored.
     pub fn add_sample(&mut self, sample: &str) -> bool {
         let Some(clean) = normalize_sample(sample) else {
             return false;
@@ -59,7 +57,6 @@ impl StyleStore {
         true
     }
 
-    /// Most recent `max` examples, oldest first.
     pub fn examples(&self, max: usize) -> Vec<String> {
         let n = max.min(self.samples.len());
         self.samples[self.samples.len() - n..].to_vec()
