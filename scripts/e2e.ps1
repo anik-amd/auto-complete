@@ -6,15 +6,18 @@ $ErrorActionPreference = 'Stop'
 $exePath = (Resolve-Path $Exe).Path
 
 function Invoke-Greywrite {
-    param([string[]]$Arguments)
+    param([string[]]$Arguments, [string]$Stdin = '')
     $psi = [System.Diagnostics.ProcessStartInfo]::new()
     $psi.FileName = $exePath
     foreach ($a in $Arguments) { $psi.ArgumentList.Add($a) }
+    $psi.RedirectStandardInput = $true
     $psi.RedirectStandardOutput = $true
     $psi.RedirectStandardError = $true
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
     $p = [System.Diagnostics.Process]::Start($psi)
+    if ($Stdin) { $p.StandardInput.Write($Stdin) }
+    $p.StandardInput.Close()
     $out = $p.StandardOutput.ReadToEnd()
     $err = $p.StandardError.ReadToEnd()
     if (-not $p.WaitForExit(20000)) {
@@ -121,7 +124,7 @@ try {
     }
 
     Write-Host 'e2e: completion via stdin'
-    $r = Invoke-Greywrite @('--complete', '-', '--base-url', $baseUrl, '--model', 'mock', '--max-words', '8')
+    $r = Invoke-Greywrite -Arguments @('--complete', '-', '--base-url', $baseUrl, '--model', 'mock', '--max-words', '8') -Stdin 'Hello'
     if ($r.ExitCode -ne 0) { throw "complete stdin failed: $($r.StdErr)" }
     $got = Trim-Newlines $r.StdOut
     if ($got -ne ' world. How are you?') {
