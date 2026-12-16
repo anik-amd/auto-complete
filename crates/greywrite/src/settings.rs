@@ -239,7 +239,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
         let edit_w = p(BASE_W - 14) - edit_x;
         let edit_h = p(24);
 
-        let mut add_label = |id: i32, text: &str, x: i32, y: i32, w: i32, h: i32| {
+        let add_label = |id: i32, text: &str, x: i32, y: i32, w: i32, h: i32| {
             child(
                 hwnd,
                 "STATIC",
@@ -405,7 +405,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
 
         let _ = add_label(
             0,
-            "Tab accepts a phrase · Ctrl+Right / Shift+Tab accepts one word · Esc dismisses",
+            "→ or Tab accepts · Shift+→ changes · Ctrl+→ / Shift+Tab one word · Esc dismisses",
             14,
             272,
             BASE_W - 28,

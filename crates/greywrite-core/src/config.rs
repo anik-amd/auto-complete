@@ -102,8 +102,7 @@ impl Config {
         }
         let mut clean = self.clone();
         clean.sanitize();
-        let json = serde_json::to_string_pretty(&clean)
-            .map_err(io::Error::other)?;
+        let json = serde_json::to_string_pretty(&clean).map_err(io::Error::other)?;
         let tmp = path.with_extension("json.tmp");
         fs::write(&tmp, json)?;
         fs::rename(&tmp, path)

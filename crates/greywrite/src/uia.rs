@@ -7,7 +7,9 @@ use std::sync::mpsc::{Receiver, Sender};
 use std::thread;
 use windows::core::Interface;
 use windows::Win32::Foundation::{LPARAM, WPARAM};
-use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER, SAFEARRAY};
+use windows::Win32::System::Com::{
+    CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, SAFEARRAY,
+};
 use windows::Win32::System::Ole::{
     SafeArrayAccessData, SafeArrayDestroy, SafeArrayGetLBound, SafeArrayGetUBound,
     SafeArrayUnaccessData,
@@ -109,6 +111,8 @@ pub fn spawn_reader(rx: Receiver<ReadCmd>) {
     let _ = thread::Builder::new()
         .name("greywrite-uia".to_string())
         .spawn(move || {
+            // UIA is COM: initialize this reader thread as a multi-threaded apartment.
+            let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
             let automation: Result<IUIAutomation2, _> =
                 unsafe { CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER) };
             let automation = match automation {

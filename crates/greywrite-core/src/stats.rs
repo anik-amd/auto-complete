@@ -25,8 +25,7 @@ impl Stats {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
-        let json = serde_json::to_string_pretty(self)
-            .map_err(io::Error::other)?;
+        let json = serde_json::to_string_pretty(self).map_err(io::Error::other)?;
         let tmp = path.with_extension("json.tmp");
         fs::write(&tmp, json)?;
         fs::rename(&tmp, path)
@@ -48,12 +47,13 @@ mod tests {
     fn summary_and_roundtrip() {
         let dir = std::env::temp_dir().join(format!("greywrite-stats-{}", std::process::id()));
         let path = dir.join("stats.json");
-        let mut st = Stats::default();
-        st.requests = 10;
-        st.failures = 2;
-        st.suggestions_shown = 7;
-        st.accepted = 3;
-        st.typo_fixes = 1;
+        let st = Stats {
+            requests: 10,
+            failures: 2,
+            suggestions_shown: 7,
+            accepted: 3,
+            typo_fixes: 1,
+        };
         assert!(st.summary().contains("Accepted: 3"));
         st.save(&path).unwrap();
         assert_eq!(Stats::load(&path), st);

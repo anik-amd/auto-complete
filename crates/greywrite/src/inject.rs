@@ -100,6 +100,8 @@ pub fn forward_hotkey(hotkey_id: i32) {
         crate::hotkeys::HOTKEY_TAB => tap_key(VK_TAB, false, false, false),
         crate::hotkeys::HOTKEY_SHIFT_TAB => tap_key(VK_TAB, false, true, false),
         crate::hotkeys::HOTKEY_CTRL_RIGHT => tap_key(VK_RIGHT, true, false, false),
+        crate::hotkeys::HOTKEY_RIGHT => tap_key(VK_RIGHT, false, false, false),
+        crate::hotkeys::HOTKEY_SHIFT_RIGHT => tap_key(VK_RIGHT, false, true, false),
         crate::hotkeys::HOTKEY_ESC => tap_key(VK_ESCAPE, false, false, false),
         _ => {}
     }

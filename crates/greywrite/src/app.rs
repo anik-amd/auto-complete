@@ -7,7 +7,8 @@ use crate::events::{
     WM_APP_TRAY,
 };
 use crate::hotkeys::{
-    Hotkeys, HOTKEY_CTRL_RIGHT, HOTKEY_ESC, HOTKEY_MANUAL, HOTKEY_SHIFT_TAB, HOTKEY_TAB,
+    Hotkeys, HOTKEY_CTRL_RIGHT, HOTKEY_ESC, HOTKEY_MANUAL, HOTKEY_RIGHT, HOTKEY_SHIFT_RIGHT,
+    HOTKEY_SHIFT_TAB, HOTKEY_TAB,
 };
 use crate::inject;
 use crate::overlay::{Overlay, OverlayContent};
@@ -102,6 +103,10 @@ struct Pending {
     before: String,
     after: String,
     sig: u64,
+    /// Text to avoid repeating when the user asks for a different suggestion.
+    avoid: Option<String>,
+    /// Number of duplicate-avoidance retries already spent.
+    retries: u8,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -500,6 +505,49 @@ impl App {
         }
     }
 
+    fn request_completion(
+        &mut self,
+        ctx: &Context,
+        sig: u64,
+        avoid: Option<String>,
+        retries: u8,
+        temperature: f32,
+    ) {
+        let examples = if self.config.learn_style {
+            self.style.examples(3)
+        } else {
+            Vec::new()
+        };
+        let messages = build_messages(
+            &ctx.before,
+            &ctx.after,
+            &ctx.app_name,
+            self.config.max_words,
+            &examples,
+        );
+        let id = self.bump();
+        self.pending = Some(Pending {
+            id,
+            ctx: ctx.clone(),
+            before: ctx.before.clone(),
+            after: ctx.after.clone(),
+            sig,
+            avoid,
+            retries,
+        });
+        self.stats.requests += 1;
+        self.save_stats();
+        self.api.submit(ApiRequest {
+            id,
+            messages,
+            max_tokens: self.config.max_tokens(),
+            temperature,
+            config: self.config.clone(),
+            hwnd: win::isize_from_hwnd(self.hwnd),
+            msg: WM_APP_API,
+        });
+    }
+
     fn process_ctx(&mut self, ctx: Context, manual: bool) {
         if foreground_hwnd() != win::hwnd_from_isize(ctx.hwnd) {
             return;
@@ -509,7 +557,8 @@ impl App {
         }
         if !manual && self.config.fix_typos {
             if let Some(fix) = check_typo(&ctx.before) {
-                if self.hotkeys.register_accept(self.hwnd) {
+                let inline = policy::display_mode(&ctx.after) == DisplayMode::Inline;
+                if self.hotkeys.register_accept(self.hwnd, inline) {
                     let sig = policy::context_signature(&ctx.before, &ctx.after);
                     if !self.present(Active::Typo { fix, ctx, sig }) {
                         self.hotkeys.unregister_accept(self.hwnd);
@@ -530,37 +579,7 @@ impl App {
         if !manual && self.dismissed_sig == Some(sig) {
             return;
         }
-        let examples = if self.config.learn_style {
-            self.style.examples(3)
-        } else {
-            Vec::new()
-        };
-        let messages = build_messages(
-            &ctx.before,
-            &ctx.after,
-            &ctx.app_name,
-            self.config.max_words,
-            &examples,
-        );
-        let id = self.bump();
-        self.pending = Some(Pending {
-            id,
-            ctx: ctx.clone(),
-            before: ctx.before.clone(),
-            after: ctx.after.clone(),
-            sig,
-        });
-        self.stats.requests += 1;
-        self.save_stats();
-        self.api.submit(ApiRequest {
-            id,
-            messages,
-            max_tokens: self.config.max_tokens(),
-            temperature: self.config.temperature,
-            config: self.config.clone(),
-            hwnd: win::isize_from_hwnd(self.hwnd),
-            msg: WM_APP_API,
-        });
+        self.request_completion(&ctx, sig, None, 0, self.config.temperature);
     }
 
     fn present(&mut self, active: Active) -> bool {
@@ -583,7 +602,7 @@ impl App {
             Active::Typo { fix, .. } => self.overlay.show(&OverlayContent::Pill {
                 text: &fix.replacement,
                 caret,
-                hint: Some("Tab to fix"),
+                hint: Some("→ to fix"),
             }),
         };
         if shown {
@@ -628,10 +647,18 @@ impl App {
                 else {
                     return;
                 };
+                // "Change suggestion": if the model repeated itself, retry once
+                // with a hotter sample before showing anything.
+                if pending.avoid.as_deref() == Some(text.as_str()) && pending.retries == 0 {
+                    let temp = (self.config.temperature + 0.95).clamp(0.8, 1.3);
+                    self.request_completion(&pending.ctx, pending.sig, pending.avoid, 1, temp);
+                    return;
+                }
                 if foreground_hwnd() != win::hwnd_from_isize(pending.ctx.hwnd) {
                     return;
                 }
-                if !self.hotkeys.register_accept(self.hwnd) {
+                let inline = policy::display_mode(&pending.ctx.after) == DisplayMode::Inline;
+                if !self.hotkeys.register_accept(self.hwnd, inline) {
                     return;
                 }
                 let active = Active::Suggestion {
@@ -677,7 +704,14 @@ impl App {
             let _ = self.bump();
             return;
         }
-        if !matches!(id, HOTKEY_TAB | HOTKEY_SHIFT_TAB | HOTKEY_CTRL_RIGHT) {
+        if !matches!(
+            id,
+            HOTKEY_TAB
+                | HOTKEY_RIGHT
+                | HOTKEY_SHIFT_RIGHT
+                | HOTKEY_SHIFT_TAB
+                | HOTKEY_CTRL_RIGHT
+        ) {
             return;
         }
         let Some(active) = self.active.clone() else {
@@ -703,7 +737,7 @@ impl App {
 
         match active {
             Active::Typo { fix, .. } => {
-                if id == HOTKEY_TAB {
+                if id == HOTKEY_TAB || id == HOTKEY_RIGHT {
                     let backspaces = accept::backspaces_for_typo(&fix.original);
                     inject::apply_typo_fix(backspaces, &fix.replacement);
                     self.stats.typo_fixes += 1;
@@ -719,8 +753,16 @@ impl App {
                     self.arm_debounce();
                 }
             }
-            Active::Suggestion { text, ctx, .. } => {
-                let (chunk, rest) = if id == HOTKEY_TAB {
+            Active::Suggestion { text, ctx, sig } => {
+                if id == HOTKEY_SHIFT_RIGHT {
+                    // Ask again for the same context with a different sample.
+                    self.stop_suggestion();
+                    let temp = (self.config.temperature + 0.45).clamp(0.7, 1.2);
+                    self.request_completion(&ctx, sig, Some(text), 0, temp);
+                    return;
+                }
+                // Right Arrow (inline mode) behaves like Tab: accept a phrase.
+                let (chunk, rest) = if id == HOTKEY_TAB || id == HOTKEY_RIGHT {
                     accept::next_phrase(&text)
                 } else {
                     accept::next_word(&text)
@@ -768,12 +810,13 @@ impl App {
                     return;
                 };
                 let new_sig = policy::context_signature(&new_ctx.before, &new_ctx.after);
+                let inline = policy::display_mode(&new_ctx.after) == DisplayMode::Inline;
                 let next = Active::Suggestion {
                     text: rest,
                     ctx: new_ctx,
                     sig: new_sig,
                 };
-                if self.present(next) {
+                if self.hotkeys.register_accept(self.hwnd, inline) && self.present(next) {
                     self.suppress_activity_until = Instant::now() + Duration::from_millis(250);
                     self.kill_timer(TIMER_VERIFY);
                     self.set_timer(TIMER_VERIFY, 260);

@@ -7,7 +7,7 @@ Pith-style, system-wide inline AI autocomplete for Windows — tiny, fast, low-r
 ## Features
 
 - **Inline ghost text** at the caret after you pause typing, or a small dark pill when text already follows the caret.
-- **Accept keys**: `Tab` accepts the next phrase, `Ctrl+Right` or `Shift+Tab` accepts a single word, `Esc` dismisses. Accept keys are grabbed globally only while a suggestion is on screen.
+- **Accept keys**: `Right Arrow` accepts the next phrase when the ghost sits at the end of your text; `Shift+Right` asks for a different suggestion; `Ctrl+Right` or `Shift+Tab` accepts a single word; `Esc` dismisses. `Tab` still accepts as a fallback (and fixes typos). Accept keys are grabbed globally only while a suggestion is on screen. When text already follows the caret (pill mode), the bare `Right Arrow` is left alone so you can keep moving the caret.
 - **Manual trigger**: `Ctrl+Shift+Space` asks for a suggestion right away.
 - **Local typo fixes**: after you type a misspelled word and a space, a pill offers the most likely correction (`teh` → `the`); press `Tab` to fix it. Runs fully offline against an embedded 10k-word frequency dictionary.
 - **Style learning** (optional): accepted phrases are kept in a small capped local ring and used as few-shot examples.
@@ -33,11 +33,12 @@ Set the base URL (with or without `/v1`), model id, and API key in Settings (or 
 
 | Action | Shortcut |
 | --- | --- |
-| Accept the next phrase (sentence/clause up to punctuation) | `Tab` |
+| Accept the next phrase (sentence/clause up to punctuation) | `Right Arrow` (inline ghost) or `Tab` |
+| Change the suggestion (ask again) | `Shift+Right` |
 | Accept one word | `Ctrl+Right` or `Shift+Tab` |
 | Dismiss the current suggestion | `Esc` |
 | Request a suggestion now | `Ctrl+Shift+Space` |
-| Accept a typo fix | `Tab` while the typo pill is visible |
+| Accept a typo fix | `Right Arrow` or `Tab` while the typo pill is visible |
 | Open Settings | Double-click tray icon or tray menu → Settings |
 | Pause / resume | Tray menu → Pause / Resume |
 | Quit | Tray menu → Exit |

@@ -235,11 +235,8 @@ fn trim_repeated_tail(suggestion: &str, before: &str) -> String {
     if b_words.is_empty() || s_words.is_empty() {
         return suggestion.to_string();
     }
-    loop {
-        let last_b = b_words[b_words.len() - 1];
-        if last_b.chars().count() < 2 || s_words.len() < 2 {
-            break;
-        }
+    let last_b = b_words[b_words.len() - 1];
+    if last_b.chars().count() >= 2 && s_words.len() >= 2 {
         let last_s = s_words[s_words.len() - 1];
         if trim_word_punct(last_b).eq_ignore_ascii_case(trim_word_punct(last_s)) {
             // Only trim if the whole suggestion equals the sentence tail.
@@ -251,10 +248,8 @@ fn trim_repeated_tail(suggestion: &str, before: &str) -> String {
                 .all(|(x, y)| trim_word_punct(x).eq_ignore_ascii_case(trim_word_punct(y)));
             if same {
                 s_words.clear();
-                break;
             }
         }
-        break;
     }
     if s_words.is_empty() {
         String::new()
@@ -263,7 +258,7 @@ fn trim_repeated_tail(suggestion: &str, before: &str) -> String {
     }
 }
 
-fn leading_space<'a>(before: &str, suggestion: &'a str) -> &'static str {
+fn leading_space(before: &str, suggestion: &str) -> &'static str {
     if before.is_empty() || suggestion.is_empty() {
         return "";
     }
