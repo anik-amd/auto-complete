@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Format check
+        run: cargo fmt --all -- --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+      - name: Selftest
+        run: cargo run -p greywrite -- --selftest
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+      - name: Build release
+        run: cargo build --release --workspace
+      - name: Selftest
+        shell: pwsh
+        run: |
+          .\target\release\greywrite.exe --selftest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: End-to-end against mock OpenAI server
+        shell: pwsh
+        run: ./scripts/e2e.ps1 -Exe .\target\release\greywrite.exe
+      - name: GUI smoke test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath .\target\release\greywrite.exe `
+            -ArgumentList '--no-first-run','--no-settings','--exit-after-ms','1500' -PassThru
+          if (-not $p.WaitForExit(20000)) {
+            $p.Kill()
+            throw 'GUI smoke test timed out'
+          }
+          if ($p.ExitCode -ne 0) {
+            throw "GUI smoke test failed with exit code $($p.ExitCode)"
+          }
+          Write-Host 'GUI smoke test passed'
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: greywrite-windows-x64
+          path: target/release/greywrite.exe
+          if-no-files-found: error

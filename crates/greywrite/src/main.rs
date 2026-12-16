@@ -230,7 +230,8 @@ fn run_gui(cli: &Cli) -> ExitCode {
 }
 
 #[cfg(not(windows))]
-fn run_gui(_cli: &Cli) -> ExitCode {
+fn run_gui(cli: &Cli) -> ExitCode {
+    let _ = (cli.no_first_run, cli.no_settings, cli.exit_after_ms);
     eprintln!(
         "greywrite: the tray application runs on Windows only. \
          Use --complete, --probe, --selftest or --help here."
