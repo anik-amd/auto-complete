@@ -253,7 +253,7 @@ fn read_context(automation: &IUIAutomation2, limits: Limits) -> Result<Context, 
 
 unsafe fn get_caret(pattern: &IUIAutomationTextPattern) -> Option<IUIAutomationTextRange> {
     if let Ok(p2) = pattern.cast::<IUIAutomationTextPattern2>() {
-        let mut active = windows::Win32::Foundation::BOOL(0);
+        let mut active = windows::core::BOOL(0);
         if let Ok(range) = p2.GetCaretRange(&mut active) {
             return Some(range);
         }

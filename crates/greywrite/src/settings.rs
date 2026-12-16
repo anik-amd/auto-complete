@@ -2,12 +2,13 @@
 
 use crate::app::App;
 use crate::win;
-use greywrite_core::{Config, OpenAiClient};
+use greywrite_core::OpenAiClient;
 use std::cell::RefCell;
 use std::rc::Rc;
 use windows::core::PCWSTR;
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Gdi::*;
+use windows::Win32::UI::Input::KeyboardAndMouse::SetFocus;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 const CLASS: &str = "GreywriteSettings";
@@ -245,7 +246,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
                 "STATIC",
                 id,
                 text,
-                SS_LEFT.0,
+                0,
                 p(x),
                 p(y),
                 p(w),
@@ -259,7 +260,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "EDIT",
             IDC_BASE_URL,
             "",
-            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0,
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32,
             edit_x,
             p(13),
             edit_w,
@@ -272,7 +273,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "EDIT",
             IDC_API_KEY,
             "",
-            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0 | ES_PASSWORD.0,
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32 | ES_PASSWORD as u32,
             edit_x,
             p(47),
             edit_w,
@@ -285,7 +286,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "COMBOBOX",
             IDC_MODEL,
             "",
-            WS_TABSTOP.0 | WS_VSCROLL.0 | CBS_DROPDOWN.0 | CBS_AUTOHSCROLL.0,
+            WS_TABSTOP.0 | WS_VSCROLL.0 | CBS_DROPDOWN as u32 | CBS_AUTOHSCROLL as u32,
             edit_x,
             p(81),
             p(260),
@@ -297,7 +298,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_FETCH,
             "Fetch models",
-            WS_TABSTOP.0 | BS_PUSHBUTTON.0,
+            WS_TABSTOP.0 | BS_PUSHBUTTON as u32,
             edit_x,
             p(112),
             p(108),
@@ -309,7 +310,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_TEST,
             "Test connection",
-            WS_TABSTOP.0 | BS_PUSHBUTTON.0,
+            WS_TABSTOP.0 | BS_PUSHBUTTON as u32,
             edit_x + p(116),
             p(112),
             p(118),
@@ -323,7 +324,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "EDIT",
             IDC_DEBOUNCE,
             "",
-            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0 | ES_NUMBER.0,
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32 | ES_NUMBER as u32,
             edit_x,
             p(149),
             p(64),
@@ -345,7 +346,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "EDIT",
             IDC_MAX_WORDS,
             "",
-            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0 | ES_NUMBER.0,
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL as u32 | ES_NUMBER as u32,
             edit_x,
             p(181),
             p(64),
@@ -359,7 +360,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_ENABLED,
             "Enabled",
-            WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32,
             edit_x,
             p(215),
             p(120),
@@ -371,7 +372,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_TYPOS,
             "Fix typos",
-            WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32,
             edit_x + p(126),
             p(215),
             p(120),
@@ -383,7 +384,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_STYLE,
             "Learn my style",
-            WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32,
             edit_x + p(252),
             p(215),
             p(140),
@@ -395,7 +396,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_AUTOSTART,
             "Start with Windows",
-            WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX as u32,
             edit_x,
             p(241),
             p(180),
@@ -416,7 +417,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "STATIC",
             IDC_STATS,
             "",
-            SS_LEFT.0,
+            0,
             p(14),
             p(292),
             p(BASE_W - 28),
@@ -428,7 +429,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "STATIC",
             IDC_STATUS,
             "",
-            SS_LEFT.0,
+            0,
             p(14),
             p(306),
             p(250),
@@ -441,7 +442,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_CANCEL,
             "Cancel",
-            WS_TABSTOP.0 | BS_PUSHBUTTON.0,
+            WS_TABSTOP.0 | BS_PUSHBUTTON as u32,
             p(BASE_W - 14 - 180),
             p(300),
             p(86),
@@ -453,7 +454,7 @@ pub fn open(app: &Rc<RefCell<App>>) {
             "BUTTON",
             IDC_SAVE,
             "Save",
-            WS_TABSTOP.0 | BS_DEFPUSHBUTTON.0,
+            WS_TABSTOP.0 | BS_DEFPUSHBUTTON as u32,
             p(BASE_W - 14 - 88),
             p(300),
             p(88),

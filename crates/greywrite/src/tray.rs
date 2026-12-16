@@ -2,9 +2,8 @@
 //! without an embedded .ico resource.
 
 use crate::events::WM_APP_TRAY;
-use crate::win;
-use windows::core::PCWSTR;
-use windows::Win32::Foundation::{BOOL, HWND, POINT};
+use windows::core::{BOOL, PCWSTR};
+use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::Shell::{
     Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY,
@@ -175,7 +174,7 @@ pub fn remove(hwnd: HWND) {
         uID: TRAY_ID,
         ..Default::default()
     };
-    nid.uFlags = NOTIFY_ICON_DATA_FLAGS(0);
+    nid.uFlags = NIF_MESSAGE;
     unsafe {
         let _ = Shell_NotifyIconW(NIM_DELETE, &nid);
     }
@@ -229,7 +228,7 @@ pub fn show_menu(hwnd: HWND, paused: bool, autostart: bool) -> u32 {
             hwnd,
             None,
         );
-        let _ = PostMessageW(Some(hwnd), WM_NULL, None, None);
+        let _ = PostMessageW(Some(hwnd), WM_NULL, WPARAM(0), LPARAM(0));
         let _ = DestroyMenu(menu);
         cmd.0 as u32
     }

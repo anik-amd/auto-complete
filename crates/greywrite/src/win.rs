@@ -3,7 +3,7 @@
 
 use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::Foundation::*;
-use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::LibraryLoader::{GetModuleFileNameW, GetModuleHandleW};
 use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
@@ -25,7 +25,7 @@ pub fn from_wide(buf: &[u16]) -> String {
 }
 
 pub fn hinstance() -> HINSTANCE {
-    unsafe { GetModuleHandleW(None).unwrap_or_default() }
+    unsafe { GetModuleHandleW(None).unwrap_or_default().into() }
 }
 
 pub fn exe_path() -> String {

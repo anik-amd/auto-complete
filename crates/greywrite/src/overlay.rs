@@ -5,7 +5,7 @@
 use crate::uia::{CaretRect, FontInfo};
 use crate::win;
 use windows::core::PCWSTR;
-use windows::Win32::Foundation::{COLORREF, HWND, POINT, RECT, SIZE};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
@@ -22,6 +22,15 @@ pub enum OverlayContent<'a> {
     },
 }
 
+unsafe extern "system" fn overlay_wndproc(
+    hwnd: HWND,
+    msg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
+    DefWindowProcW(hwnd, msg, wparam, lparam)
+}
+
 pub struct Overlay {
     hwnd: HWND,
     visible: bool,
@@ -35,7 +44,7 @@ impl Overlay {
             let wc = WNDCLASSEXW {
                 cbSize: std::mem::size_of::<WNDCLASSEXW>() as u32,
                 style: WNDCLASS_STYLES(0),
-                lpfnWndProc: Some(DefWindowProcW),
+                lpfnWndProc: Some(overlay_wndproc),
                 cbClsExtra: 0,
                 cbWndExtra: 0,
                 hInstance: hinst,

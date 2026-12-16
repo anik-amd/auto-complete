@@ -29,7 +29,8 @@ use std::rc::{Rc, Weak};
 use std::sync::mpsc::{self, Sender};
 use std::time::{Duration, Instant};
 use windows::core::PCWSTR;
-use windows::Win32::Foundation::{HBRUSH, HCURSOR, HICON, HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Graphics::Gdi::HBRUSH;
 use windows::Win32::UI::HiDpi::{
     SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
 };
@@ -706,11 +707,7 @@ impl App {
         }
         if !matches!(
             id,
-            HOTKEY_TAB
-                | HOTKEY_RIGHT
-                | HOTKEY_SHIFT_RIGHT
-                | HOTKEY_SHIFT_TAB
-                | HOTKEY_CTRL_RIGHT
+            HOTKEY_TAB | HOTKEY_RIGHT | HOTKEY_SHIFT_RIGHT | HOTKEY_SHIFT_TAB | HOTKEY_CTRL_RIGHT
         ) {
             return;
         }
