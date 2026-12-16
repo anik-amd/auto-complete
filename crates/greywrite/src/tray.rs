@@ -1,4 +1,5 @@
 use crate::events::WM_APP_TRAY;
+use crate::win;
 use windows::core::{BOOL, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, WPARAM};
 use windows::Win32::Graphics::Gdi::*;
@@ -178,14 +179,14 @@ pub fn show_menu(hwnd: HWND, paused: bool, autostart: bool) -> u32 {
         let Ok(menu) = CreatePopupMenu() else {
             return 0;
         };
-        let settings: Vec<u16> = "Settings…".encode_utf16().collect();
+        let settings = win::wide("Settings...");
         let pause: Vec<u16> = if paused {
-            "Resume".encode_utf16().collect()
+            win::wide("Resume")
         } else {
-            "Pause".encode_utf16().collect()
+            win::wide("Pause")
         };
-        let startup: Vec<u16> = "Start with Windows".encode_utf16().collect();
-        let exit: Vec<u16> = "Exit".encode_utf16().collect();
+        let startup = win::wide("Start with Windows");
+        let exit = win::wide("Exit");
 
         let _ = AppendMenuW(
             menu,

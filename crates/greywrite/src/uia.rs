@@ -104,7 +104,7 @@ pub fn spawn_reader(rx: Receiver<ReadCmd>) {
         .spawn(move || {
             let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
             let automation: Result<IUIAutomation2, _> =
-                unsafe { CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER) };
+                unsafe { CoCreateInstance(&CUIAutomation8, None, CLSCTX_INPROC_SERVER) };
             let automation = match automation {
                 Ok(a) => {
                     unsafe {
