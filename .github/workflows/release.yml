@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --workspace
+      - name: Build release
+        run: cargo build --release --workspace
+      - name: Selftest
+        shell: pwsh
+        run: |
+          .\target\release\greywrite.exe --selftest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: End-to-end against mock OpenAI server
+        shell: pwsh
+        run: ./scripts/e2e.ps1 -Exe .\target\release\greywrite.exe
+      - name: Stage artifacts and checksum
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item .\target\release\greywrite.exe .\dist\greywrite.exe
+          $hash = (Get-FileHash .\dist\greywrite.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  greywrite.exe" | Set-Content -Path .\dist\greywrite.exe.sha256 -Encoding ascii
+          Get-Content .\dist\greywrite.exe.sha256
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/greywrite.exe
+            dist/greywrite.exe.sha256
+          generate_release_notes: true
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: greywrite-release
+          path: |
+            dist/greywrite.exe
+            dist/greywrite.exe.sha256
+          if-no-files-found: error
