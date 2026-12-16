@@ -51,7 +51,12 @@ impl Hotkeys {
         }
         let tab = register(hwnd, HOTKEY_TAB, MOD_NOREPEAT, VK_TAB);
         let _ = register(hwnd, HOTKEY_SHIFT_TAB, MOD_SHIFT | MOD_NOREPEAT, VK_TAB);
-        let _ = register(hwnd, HOTKEY_CTRL_RIGHT, MOD_CONTROL | MOD_NOREPEAT, VK_RIGHT);
+        let _ = register(
+            hwnd,
+            HOTKEY_CTRL_RIGHT,
+            MOD_CONTROL | MOD_NOREPEAT,
+            VK_RIGHT,
+        );
         let _ = register(hwnd, HOTKEY_ESC, MOD_NOREPEAT, VK_ESCAPE);
         self.accept_registered = tab;
         tab

@@ -91,7 +91,10 @@ mod tests {
 
     #[test]
     fn phrase_splits_on_sentence_and_clause_breaks() {
-        assert_eq!(next_phrase(" world. How are you?"), (" world.", " How are you?"));
+        assert_eq!(
+            next_phrase(" world. How are you?"),
+            (" world.", " How are you?")
+        );
         assert_eq!(next_phrase(" world. How are you?").1, " How are you?");
         assert_eq!(next_phrase("one, two, three"), ("one,", " two, three"));
         assert_eq!(next_phrase("plain words only"), ("plain words only", ""));

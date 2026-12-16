@@ -240,78 +240,225 @@ pub fn open(app: &Rc<RefCell<App>>) {
         let edit_h = p(24);
 
         let mut add_label = |id: i32, text: &str, x: i32, y: i32, w: i32, h: i32| {
-            child(hwnd, "STATIC", id, text, SS_LEFT.0, p(x), p(y), p(w), p(h), font)
+            child(
+                hwnd,
+                "STATIC",
+                id,
+                text,
+                SS_LEFT.0,
+                p(x),
+                p(y),
+                p(w),
+                p(h),
+                font,
+            )
         };
         let _ = add_label(0, "API base URL", 14, 17, 112, 20);
         let base_url = child(
-            hwnd, "EDIT", IDC_BASE_URL, "", WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0,
-            edit_x, p(13), edit_w, edit_h, font,
+            hwnd,
+            "EDIT",
+            IDC_BASE_URL,
+            "",
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0,
+            edit_x,
+            p(13),
+            edit_w,
+            edit_h,
+            font,
         );
         let _ = add_label(0, "API key (optional)", 14, 51, 112, 20);
         let api_key = child(
-            hwnd, "EDIT", IDC_API_KEY, "", WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0 | ES_PASSWORD.0,
-            edit_x, p(47), edit_w, edit_h, font,
+            hwnd,
+            "EDIT",
+            IDC_API_KEY,
+            "",
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0 | ES_PASSWORD.0,
+            edit_x,
+            p(47),
+            edit_w,
+            edit_h,
+            font,
         );
         let _ = add_label(0, "Model", 14, 85, 112, 20);
         let model = child(
-            hwnd, "COMBOBOX", IDC_MODEL, "", WS_TABSTOP.0 | WS_VSCROLL.0 | CBS_DROPDOWN.0 | CBS_AUTOHSCROLL.0,
-            edit_x, p(81), p(260), p(240), font,
+            hwnd,
+            "COMBOBOX",
+            IDC_MODEL,
+            "",
+            WS_TABSTOP.0 | WS_VSCROLL.0 | CBS_DROPDOWN.0 | CBS_AUTOHSCROLL.0,
+            edit_x,
+            p(81),
+            p(260),
+            p(240),
+            font,
         );
         let btn_fetch = child(
-            hwnd, "BUTTON", IDC_FETCH, "Fetch models", WS_TABSTOP.0 | BS_PUSHBUTTON.0,
-            edit_x, p(112), p(108), p(26), font,
+            hwnd,
+            "BUTTON",
+            IDC_FETCH,
+            "Fetch models",
+            WS_TABSTOP.0 | BS_PUSHBUTTON.0,
+            edit_x,
+            p(112),
+            p(108),
+            p(26),
+            font,
         );
         let btn_test = child(
-            hwnd, "BUTTON", IDC_TEST, "Test connection", WS_TABSTOP.0 | BS_PUSHBUTTON.0,
-            edit_x + p(116), p(112), p(118), p(26), font,
+            hwnd,
+            "BUTTON",
+            IDC_TEST,
+            "Test connection",
+            WS_TABSTOP.0 | BS_PUSHBUTTON.0,
+            edit_x + p(116),
+            p(112),
+            p(118),
+            p(26),
+            font,
         );
 
         let _ = add_label(0, "Timing", 14, 153, 112, 20);
         let debounce = child(
-            hwnd, "EDIT", IDC_DEBOUNCE, "", WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0 | ES_NUMBER.0,
-            edit_x, p(149), p(64), edit_h, font,
+            hwnd,
+            "EDIT",
+            IDC_DEBOUNCE,
+            "",
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0 | ES_NUMBER.0,
+            edit_x,
+            p(149),
+            p(64),
+            edit_h,
+            font,
         );
-        let _ = add_label(0, "ms pause before suggesting", edit_x + p(72), 153, 180, 20);
+        let _ = add_label(
+            0,
+            "ms pause before suggesting",
+            edit_x + p(72),
+            153,
+            180,
+            20,
+        );
 
         let _ = add_label(0, "Length", 14, 185, 112, 20);
         let max_words = child(
-            hwnd, "EDIT", IDC_MAX_WORDS, "", WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0 | ES_NUMBER.0,
-            edit_x, p(181), p(64), edit_h, font,
+            hwnd,
+            "EDIT",
+            IDC_MAX_WORDS,
+            "",
+            WS_BORDER.0 | WS_TABSTOP.0 | ES_AUTOHSCROLL.0 | ES_NUMBER.0,
+            edit_x,
+            p(181),
+            p(64),
+            edit_h,
+            font,
         );
         let _ = add_label(0, "max words per suggestion", edit_x + p(72), 185, 180, 20);
 
         let chk_enabled = child(
-            hwnd, "BUTTON", IDC_ENABLED, "Enabled", WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
-            edit_x, p(215), p(120), p(22), font,
+            hwnd,
+            "BUTTON",
+            IDC_ENABLED,
+            "Enabled",
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
+            edit_x,
+            p(215),
+            p(120),
+            p(22),
+            font,
         );
         let chk_typos = child(
-            hwnd, "BUTTON", IDC_TYPOS, "Fix typos", WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
-            edit_x + p(126), p(215), p(120), p(22), font,
+            hwnd,
+            "BUTTON",
+            IDC_TYPOS,
+            "Fix typos",
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
+            edit_x + p(126),
+            p(215),
+            p(120),
+            p(22),
+            font,
         );
         let chk_style = child(
-            hwnd, "BUTTON", IDC_STYLE, "Learn my style", WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
-            edit_x + p(252), p(215), p(140), p(22), font,
+            hwnd,
+            "BUTTON",
+            IDC_STYLE,
+            "Learn my style",
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
+            edit_x + p(252),
+            p(215),
+            p(140),
+            p(22),
+            font,
         );
         let chk_autostart = child(
-            hwnd, "BUTTON", IDC_AUTOSTART, "Start with Windows", WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
-            edit_x, p(241), p(180), p(22), font,
+            hwnd,
+            "BUTTON",
+            IDC_AUTOSTART,
+            "Start with Windows",
+            WS_TABSTOP.0 | BS_AUTOCHECKBOX.0,
+            edit_x,
+            p(241),
+            p(180),
+            p(22),
+            font,
         );
 
         let _ = add_label(
             0,
             "Tab accepts a phrase · Ctrl+Right / Shift+Tab accepts one word · Esc dismisses",
-            14, 272, BASE_W - 28, 18,
+            14,
+            272,
+            BASE_W - 28,
+            18,
         );
-        let lbl_stats = child(hwnd, "STATIC", IDC_STATS, "", SS_LEFT.0, p(14), p(292), p(BASE_W - 28), p(18), font);
-        let lbl_status = child(hwnd, "STATIC", IDC_STATUS, "", SS_LEFT.0, p(14), p(306), p(250), p(20), font);
+        let lbl_stats = child(
+            hwnd,
+            "STATIC",
+            IDC_STATS,
+            "",
+            SS_LEFT.0,
+            p(14),
+            p(292),
+            p(BASE_W - 28),
+            p(18),
+            font,
+        );
+        let lbl_status = child(
+            hwnd,
+            "STATIC",
+            IDC_STATUS,
+            "",
+            SS_LEFT.0,
+            p(14),
+            p(306),
+            p(250),
+            p(20),
+            font,
+        );
 
         let btn_cancel = child(
-            hwnd, "BUTTON", IDC_CANCEL, "Cancel", WS_TABSTOP.0 | BS_PUSHBUTTON.0,
-            p(BASE_W - 14 - 180), p(300), p(86), p(26), font,
+            hwnd,
+            "BUTTON",
+            IDC_CANCEL,
+            "Cancel",
+            WS_TABSTOP.0 | BS_PUSHBUTTON.0,
+            p(BASE_W - 14 - 180),
+            p(300),
+            p(86),
+            p(26),
+            font,
         );
         let btn_save = child(
-            hwnd, "BUTTON", IDC_SAVE, "Save", WS_TABSTOP.0 | BS_DEFPUSHBUTTON.0,
-            p(BASE_W - 14 - 88), p(300), p(88), p(26), font,
+            hwnd,
+            "BUTTON",
+            IDC_SAVE,
+            "Save",
+            WS_TABSTOP.0 | BS_DEFPUSHBUTTON.0,
+            p(BASE_W - 14 - 88),
+            p(300),
+            p(88),
+            p(26),
+            font,
         );
 
         let ui = Box::new(SettingsUi {
@@ -365,19 +512,9 @@ fn populate_models(combo: HWND, models: &[String], current: &str) {
         let _ = SendMessageW(combo, CB_RESETCONTENT, None, None);
         for m in models {
             let w = win::wide(m);
-            let _ = SendMessageW(
-                combo,
-                CB_ADDSTRING,
-                None,
-                Some(LPARAM(w.as_ptr() as isize)),
-            );
+            let _ = SendMessageW(combo, CB_ADDSTRING, None, Some(LPARAM(w.as_ptr() as isize)));
         }
-        let _ = SendMessageW(
-            combo,
-            CB_SETCURSEL,
-            Some(WPARAM(usize::MAX)),
-            None,
-        );
+        let _ = SendMessageW(combo, CB_SETCURSEL, Some(WPARAM(usize::MAX)), None);
         set_text(combo, current);
     }
 }
@@ -439,8 +576,14 @@ unsafe fn on_command(ui: &SettingsUi, wparam: WPARAM) {
                         )),
                     );
                 }
-                Ok(_) => set_text(c.lbl_status, "Connected, but the server returned no models."),
-                Err(e) => set_text(c.lbl_status, &truncate_status(&format!("Fetch failed: {e}"))),
+                Ok(_) => set_text(
+                    c.lbl_status,
+                    "Connected, but the server returned no models.",
+                ),
+                Err(e) => set_text(
+                    c.lbl_status,
+                    &truncate_status(&format!("Fetch failed: {e}")),
+                ),
             }
         }
         IDC_TEST => {

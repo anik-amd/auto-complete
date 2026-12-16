@@ -19,8 +19,8 @@ use crate::win;
 use greywrite_core::accept;
 use greywrite_core::config::{config_path, data_dir};
 use greywrite_core::policy::{self, DisplayMode};
-use greywrite_core::style::StyleStore;
 use greywrite_core::stats::Stats;
+use greywrite_core::style::StyleStore;
 use greywrite_core::{build_messages, check_typo, clean_completion, Config, TypoFix};
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -472,9 +472,7 @@ impl App {
         match purpose {
             ReadPurpose::Verify => {
                 let still_valid = match &self.active {
-                    Some(Active::Suggestion {
-                        ctx: actx, sig, ..
-                    }) => {
+                    Some(Active::Suggestion { ctx: actx, sig, .. }) => {
                         ctx.hwnd == actx.hwnd
                             && self.eligible(&ctx)
                             && policy::context_signature(&ctx.before, &ctx.after) == *sig
@@ -482,12 +480,7 @@ impl App {
                     _ => false,
                 };
                 if still_valid {
-                    if let Some(Active::Suggestion {
-                        ctx: actx,
-                        sig,
-                        ..
-                    }) = &mut self.active
-                    {
+                    if let Some(Active::Suggestion { ctx: actx, sig, .. }) = &mut self.active {
                         let new_sig = policy::context_signature(&ctx.before, &ctx.after);
                         *actx = ctx;
                         *sig = new_sig;
@@ -630,12 +623,9 @@ impl App {
                 self.save_stats();
             }
             Ok(raw) => {
-                let Some(text) = clean_completion(
-                    &raw,
-                    &pending.before,
-                    &pending.after,
-                    self.config.max_words,
-                ) else {
+                let Some(text) =
+                    clean_completion(&raw, &pending.before, &pending.after, self.config.max_words)
+                else {
                     return;
                 };
                 if foreground_hwnd() != win::hwnd_from_isize(pending.ctx.hwnd) {
@@ -687,10 +677,7 @@ impl App {
             let _ = self.bump();
             return;
         }
-        if !matches!(
-            id,
-            HOTKEY_TAB | HOTKEY_SHIFT_TAB | HOTKEY_CTRL_RIGHT
-        ) {
+        if !matches!(id, HOTKEY_TAB | HOTKEY_SHIFT_TAB | HOTKEY_CTRL_RIGHT) {
             return;
         }
         let Some(active) = self.active.clone() else {

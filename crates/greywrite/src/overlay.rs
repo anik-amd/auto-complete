@@ -236,7 +236,11 @@ impl Drop for Overlay {
 }
 
 fn colorref_to_rgb(c: u32) -> (u8, u8, u8) {
-    ((c & 0xFF) as u8, ((c >> 8) & 0xFF) as u8, ((c >> 16) & 0xFF) as u8)
+    (
+        (c & 0xFF) as u8,
+        ((c >> 8) & 0xFF) as u8,
+        ((c >> 16) & 0xFF) as u8,
+    )
 }
 
 unsafe fn make_font(face: &str, height_px: i32, weight: i32) -> HFONT {
@@ -302,14 +306,7 @@ unsafe fn render_mask<F: FnOnce(HDC)>(w: i32, h: i32, draw: F) -> Vec<u8> {
     };
     let mut bits: *mut core::ffi::c_void = std::ptr::null_mut();
     let mut out = vec![0u8; (w * h) as usize];
-    if let Ok(bmp) = CreateDIBSection(
-        Some(screen),
-        &bmi,
-        DIB_RGB_COLORS,
-        &mut bits,
-        None,
-        0,
-    ) {
+    if let Ok(bmp) = CreateDIBSection(Some(screen), &bmi, DIB_RGB_COLORS, &mut bits, None, 0) {
         if !bits.is_null() && !mem.0.is_null() {
             let old = SelectObject(mem, HGDIOBJ(bmp.0));
             draw(mem);
@@ -344,12 +341,7 @@ fn ghost_pixels(mask: &[u8], color: (u8, u8, u8), alpha_scale: f32) -> Vec<u8> {
     out
 }
 
-fn pill_pixels(
-    bg_mask: &[u8],
-    fg_mask: &[u8],
-    bg: (u8, u8, u8),
-    fg: (u8, u8, u8),
-) -> Vec<u8> {
+fn pill_pixels(bg_mask: &[u8], fg_mask: &[u8], bg: (u8, u8, u8), fg: (u8, u8, u8)) -> Vec<u8> {
     let n = bg_mask.len();
     let mut out = vec![0u8; n * 4];
     for i in 0..n {

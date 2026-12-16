@@ -139,9 +139,7 @@ impl OpenAiClient {
         }
         let resp = req.send().map_err(|e| ApiError::Network(e.to_string()))?;
         let status = resp.status();
-        let text = resp
-            .text()
-            .map_err(|e| ApiError::Network(e.to_string()))?;
+        let text = resp.text().map_err(|e| ApiError::Network(e.to_string()))?;
         if !status.is_success() {
             return Err(ApiError::Http {
                 status: status.as_u16(),
@@ -170,9 +168,7 @@ impl OpenAiClient {
         }
         let resp = req.send().map_err(|e| ApiError::Network(e.to_string()))?;
         let status = resp.status();
-        let text = resp
-            .text()
-            .map_err(|e| ApiError::Network(e.to_string()))?;
+        let text = resp.text().map_err(|e| ApiError::Network(e.to_string()))?;
         if !status.is_success() {
             return Err(ApiError::Http {
                 status: status.as_u16(),
@@ -208,7 +204,10 @@ mod tests {
 
     /// One-shot mock HTTP server. Returns `(base_url, handle)` where the handle
     /// yields the raw request (headers + body).
-    fn spawn_mock(status: &'static str, body: &'static str) -> (String, thread::JoinHandle<String>) {
+    fn spawn_mock(
+        status: &'static str,
+        body: &'static str,
+    ) -> (String, thread::JoinHandle<String>) {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         let handle = thread::spawn(move || {
@@ -231,9 +230,8 @@ mod tests {
                         header_end = Some(pos + 4);
                         let head = String::from_utf8_lossy(&buf[..pos]);
                         for line in head.lines() {
-                            if let Some(v) = line
-                                .to_ascii_lowercase()
-                                .strip_prefix("content-length:")
+                            if let Some(v) =
+                                line.to_ascii_lowercase().strip_prefix("content-length:")
                             {
                                 content_len = v.trim().parse().unwrap_or(0);
                             }
@@ -268,7 +266,10 @@ mod tests {
             "http://127.0.0.1:8399/v1/models"
         );
         assert_eq!(
-            endpoint("http://127.0.0.1:8399/v1/chat/completions", "chat/completions"),
+            endpoint(
+                "http://127.0.0.1:8399/v1/chat/completions",
+                "chat/completions"
+            ),
             "http://127.0.0.1:8399/v1/chat/completions"
         );
         assert_eq!(
@@ -289,8 +290,13 @@ mod tests {
         assert_eq!(out, " world");
         let req = handle.join().unwrap();
         let head = req.split("\r\n\r\n").next().unwrap();
-        assert!(head.starts_with("POST /v1/chat/completions HTTP/1.1"), "{head}");
-        assert!(head.to_ascii_lowercase().contains("authorization: bearer sk-test"));
+        assert!(
+            head.starts_with("POST /v1/chat/completions HTTP/1.1"),
+            "{head}"
+        );
+        assert!(head
+            .to_ascii_lowercase()
+            .contains("authorization: bearer sk-test"));
         assert!(req.contains("\"model\":\"auto\""));
         assert!(req.contains("\"stream\":false"));
         assert!(req.contains("\"max_tokens\":22"));
@@ -299,10 +305,7 @@ mod tests {
 
     #[test]
     fn complete_without_key_omits_authorization() {
-        let (base, handle) = spawn_mock(
-            "200 OK",
-            r#"{"choices":[{"message":{"content":"ok"}}]}"#,
-        );
+        let (base, handle) = spawn_mock("200 OK", r#"{"choices":[{"message":{"content":"ok"}}]}"#);
         let client = OpenAiClient::new(&format!("{base}/v1"), "", "m", 3000);
         let msgs = crate::prompt::build_messages("Hello", "", "test.exe", 8, &[]);
         assert_eq!(client.complete(&msgs, 16, 0.2).unwrap(), "ok");

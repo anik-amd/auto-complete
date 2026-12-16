@@ -67,8 +67,15 @@ fn worker_main(rx: mpsc::Receiver<ApiRequest>, latest: Arc<AtomicU64>) {
         }
         let ptr = Box::into_raw(Box::new(result));
         let hwnd = win::hwnd_from_isize(req.hwnd);
-        if unsafe { PostMessageW(Some(hwnd), req.msg, WPARAM(req.id as usize), LPARAM(ptr as isize)) }
-            .is_err()
+        if unsafe {
+            PostMessageW(
+                Some(hwnd),
+                req.msg,
+                WPARAM(req.id as usize),
+                LPARAM(ptr as isize),
+            )
+        }
+        .is_err()
         {
             unsafe {
                 drop(Box::from_raw(ptr));

@@ -50,12 +50,7 @@ pub fn signal_existing() {
         let class = win::wide(HIDDEN_WINDOW_CLASS);
         if let Ok(hwnd) = FindWindowW(PCWSTR(class.as_ptr()), PCWSTR::null()) {
             if !hwnd.0.is_null() {
-                let _ = PostMessageW(
-                    Some(hwnd),
-                    WM_APP_SHOW_SETTINGS,
-                    WPARAM(0),
-                    LPARAM(0),
-                );
+                let _ = PostMessageW(Some(hwnd), WM_APP_SHOW_SETTINGS, WPARAM(0), LPARAM(0));
             }
         }
     }

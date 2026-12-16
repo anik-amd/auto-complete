@@ -7,7 +7,7 @@ use std::sync::mpsc::{Receiver, Sender};
 use std::thread;
 use windows::core::Interface;
 use windows::Win32::Foundation::{LPARAM, WPARAM};
-use windows::Win32::System::Com::{CoCreateInstance, SAFEARRAY, CLSCTX_INPROC_SERVER};
+use windows::Win32::System::Com::{CoCreateInstance, CLSCTX_INPROC_SERVER, SAFEARRAY};
 use windows::Win32::System::Ole::{
     SafeArrayAccessData, SafeArrayDestroy, SafeArrayGetLBound, SafeArrayGetUBound,
     SafeArrayUnaccessData,
@@ -150,8 +150,10 @@ pub fn spawn_reader(rx: Receiver<ReadCmd>) {
                         let result = read_context(&automation, limits);
                         let ptr = Box::into_raw(Box::new(result));
                         let h = win::hwnd_from_isize(hwnd);
-                        if unsafe { PostMessageW(Some(h), msg, WPARAM(id as usize), LPARAM(ptr as isize)) }
-                            .is_err()
+                        if unsafe {
+                            PostMessageW(Some(h), msg, WPARAM(id as usize), LPARAM(ptr as isize))
+                        }
+                        .is_err()
                         {
                             // Window gone: reclaim the box.
                             unsafe {
@@ -227,11 +229,7 @@ fn read_context(automation: &IUIAutomation2, limits: Limits) -> Result<Context, 
         if !ctx.font.has_font {
             // Some providers only expose attributes on a non-degenerate range.
             if let Ok(r) = caret.Clone() {
-                let _ = r.MoveEndpointByUnit(
-                    TextPatternRangeEndpoint_End,
-                    TextUnit_Character,
-                    1,
-                );
+                let _ = r.MoveEndpointByUnit(TextPatternRangeEndpoint_End, TextUnit_Character, 1);
                 let expanded = read_font(&r);
                 if expanded.has_font {
                     ctx.font.name = expanded.name;
@@ -470,7 +468,11 @@ unsafe fn var_f64(v: &VARIANT) -> Option<f64> {
     } else if vt == VT_I2.0 {
         Some(inner.Anonymous.iVal as f64)
     } else if vt == VT_BOOL.0 {
-        Some(if inner.Anonymous.boolVal.0 != 0 { 1.0 } else { 0.0 })
+        Some(if inner.Anonymous.boolVal.0 != 0 {
+            1.0
+        } else {
+            0.0
+        })
     } else {
         None
     }

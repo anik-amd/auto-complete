@@ -40,19 +40,14 @@ pub fn create_icon(size: i32) -> HICON {
             bmiColors: [RGBQUAD::default()],
         };
         let mut bits: *mut core::ffi::c_void = std::ptr::null_mut();
-        let Ok(color_bmp) = CreateDIBSection(None, &bmi, DIB_RGB_COLORS, &mut bits, None, 0)
-        else {
+        let Ok(color_bmp) = CreateDIBSection(None, &bmi, DIB_RGB_COLORS, &mut bits, None, 0) else {
             return HICON(std::ptr::null_mut());
         };
         if bits.is_null() {
             let _ = DeleteObject(HGDIOBJ(color_bmp.0));
             return HICON(std::ptr::null_mut());
         }
-        std::ptr::copy_nonoverlapping(
-            pixels.as_ptr(),
-            bits as *mut u8,
-            (size * size * 4) as usize,
-        );
+        std::ptr::copy_nonoverlapping(pixels.as_ptr(), bits as *mut u8, (size * size * 4) as usize);
         GdiFlush();
         let mask_bmp = CreateBitmap(size, size, 1, 1, None);
         let info = ICONINFO {
@@ -193,14 +188,32 @@ pub fn show_menu(hwnd: HWND, paused: bool, autostart: bool) -> u32 {
             return 0;
         };
         let settings: Vec<u16> = "Settings…".encode_utf16().collect();
-        let pause: Vec<u16> = if paused { "Resume".encode_utf16().collect() } else { "Pause".encode_utf16().collect() };
+        let pause: Vec<u16> = if paused {
+            "Resume".encode_utf16().collect()
+        } else {
+            "Pause".encode_utf16().collect()
+        };
         let startup: Vec<u16> = "Start with Windows".encode_utf16().collect();
         let exit: Vec<u16> = "Exit".encode_utf16().collect();
 
-        let _ = AppendMenuW(menu, MF_STRING, ID_SETTINGS as usize, PCWSTR(settings.as_ptr()));
+        let _ = AppendMenuW(
+            menu,
+            MF_STRING,
+            ID_SETTINGS as usize,
+            PCWSTR(settings.as_ptr()),
+        );
         let _ = AppendMenuW(menu, MF_STRING, ID_PAUSE as usize, PCWSTR(pause.as_ptr()));
-        let startup_flags = if autostart { MF_STRING | MF_CHECKED } else { MF_STRING };
-        let _ = AppendMenuW(menu, startup_flags, ID_AUTOSTART as usize, PCWSTR(startup.as_ptr()));
+        let startup_flags = if autostart {
+            MF_STRING | MF_CHECKED
+        } else {
+            MF_STRING
+        };
+        let _ = AppendMenuW(
+            menu,
+            startup_flags,
+            ID_AUTOSTART as usize,
+            PCWSTR(startup.as_ptr()),
+        );
         let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
         let _ = AppendMenuW(menu, MF_STRING, ID_EXIT as usize, PCWSTR(exit.as_ptr()));
 

@@ -41,7 +41,10 @@ unsafe extern "system" fn win_event_proc(
     let (msg, allow_object) = if event == EVENT_SYSTEM_FOREGROUND {
         (WM_APP_FOREGROUND, true)
     } else if event == EVENT_OBJECT_VALUECHANGE || event == EVENT_OBJECT_TEXTSELECTIONCHANGED {
-        (WM_APP_ACTIVITY, id_object == OBJID_CLIENT.0 || id_object == 0)
+        (
+            WM_APP_ACTIVITY,
+            id_object == OBJID_CLIENT.0 || id_object == 0,
+        )
     } else {
         return;
     };

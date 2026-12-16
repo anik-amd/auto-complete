@@ -170,9 +170,7 @@ fn restates_after(suggestion: &str, after: &str) -> bool {
     }
     let after_first = first_word(a);
     let sug_first = first_word(suggestion);
-    if after_first.len() >= 2
-        && sug_first.len() >= 2
-        && after_first.eq_ignore_ascii_case(sug_first)
+    if after_first.len() >= 2 && sug_first.len() >= 2 && after_first.eq_ignore_ascii_case(sug_first)
     {
         return true;
     }
@@ -207,9 +205,10 @@ fn trim_overlap_with_after(suggestion: &str, after: &str) -> String {
         let tail = &s_words[s_words.len() - k..];
         let prefix = &a_words[..k];
         // Compare ignoring trailing punctuation on the words.
-        let same = tail.iter().zip(prefix).all(|(x, y)| {
-            trim_word_punct(x).eq_ignore_ascii_case(trim_word_punct(y))
-        });
+        let same = tail
+            .iter()
+            .zip(prefix)
+            .all(|(x, y)| trim_word_punct(x).eq_ignore_ascii_case(trim_word_punct(y)));
         if same {
             best = Some(k);
             break;
@@ -279,7 +278,10 @@ fn leading_space<'a>(before: &str, suggestion: &'a str) -> &'static str {
         return "";
     }
     let first = suggestion.chars().next().unwrap();
-    if matches!(first, ',' | '.' | ';' | ':' | '!' | '?' | ')' | ']' | '}' | '…' | '”' | '’') {
+    if matches!(
+        first,
+        ',' | '.' | ';' | ':' | '!' | '?' | ')' | ']' | '}' | '…' | '”' | '’'
+    ) {
         return "";
     }
     " "
@@ -358,7 +360,10 @@ mod tests {
     #[test]
     fn avoids_duplicating_text_after_caret() {
         // Restating the following words is rejected outright.
-        assert_eq!(clean_completion("go home", "I want to ", "go home.", 8), None);
+        assert_eq!(
+            clean_completion("go home", "I want to ", "go home.", 8),
+            None
+        );
         assert_eq!(
             clean_completion("go home now", "I want to ", "go home.", 8),
             None
@@ -377,6 +382,9 @@ mod tests {
 
     #[test]
     fn empty_before_gets_no_leading_space() {
-        assert_eq!(clean_completion("Once upon", "", "", 8).as_deref(), Some("Once upon"));
+        assert_eq!(
+            clean_completion("Once upon", "", "", 8).as_deref(),
+            Some("Once upon")
+        );
     }
 }

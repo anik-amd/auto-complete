@@ -70,7 +70,12 @@ pub fn check_typo(before: &str) -> Option<TypoFix> {
         return None;
     }
     // Double space or newline before the token: not a word just finished.
-    if head.chars().last().map(|c| c.is_whitespace()).unwrap_or(true) {
+    if head
+        .chars()
+        .last()
+        .map(|c| c.is_whitespace())
+        .unwrap_or(true)
+    {
         return None;
     }
     let bytes = head.as_bytes();
@@ -205,7 +210,10 @@ mod tests {
     fn fixes_common_transpositions_and_typos() {
         assert_eq!(fix("I saw teh "), Some(("teh".into(), "the".into())));
         assert_eq!(fix("adn "), Some(("adn".into(), "and".into())));
-        assert_eq!(fix("I recieve "), Some(("recieve".into(), "receive".into())));
+        assert_eq!(
+            fix("I recieve "),
+            Some(("recieve".into(), "receive".into()))
+        );
         assert_eq!(fix("tge "), Some(("tge".into(), "the".into())));
     }
 

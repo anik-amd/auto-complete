@@ -76,11 +76,7 @@ Continue the user's text naturally from the caret. Rules:\n\
 }
 
 fn sanitize_app_name(app: &str) -> String {
-    let cleaned: String = app
-        .chars()
-        .filter(|c| !c.is_control())
-        .take(60)
-        .collect();
+    let cleaned: String = app.chars().filter(|c| !c.is_control()).take(60).collect();
     if cleaned.trim().is_empty() {
         "unknown".to_string()
     } else {
@@ -128,7 +124,9 @@ mod tests {
         assert!(msgs[0].content.contains("at most 6 words"));
         assert_eq!(msgs[1].role, "user");
         assert!(msgs[1].content.contains("Application: notepad.exe"));
-        assert!(msgs[1].content.contains("Text before caret:\n<<<\nI want to\n>>>"));
+        assert!(msgs[1]
+            .content
+            .contains("Text before caret:\n<<<\nI want to\n>>>"));
         assert!(msgs[1].content.contains("Text after caret:\n<<<\n\n>>>"));
         assert!(msgs[1].content.ends_with("Continuation:"));
     }

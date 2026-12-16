@@ -68,16 +68,18 @@ impl StyleStore {
 }
 
 fn normalize_sample(sample: &str) -> Option<String> {
-    let cleaned: String = sample
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ");
+    let cleaned: String = sample.split_whitespace().collect::<Vec<_>>().join(" ");
     let len = cleaned.chars().count();
     if len < MIN_SAMPLE_CHARS {
         return None;
     }
     Some(if len > MAX_SAMPLE_CHARS {
-        cleaned.chars().take(MAX_SAMPLE_CHARS).collect::<String>().trim_end().to_string()
+        cleaned
+            .chars()
+            .take(MAX_SAMPLE_CHARS)
+            .collect::<String>()
+            .trim_end()
+            .to_string()
     } else {
         cleaned
     })
