@@ -337,7 +337,6 @@ mod tests {
 
     #[test]
     fn connection_refused_is_network_error() {
-
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         let addr = listener.local_addr().unwrap();
         drop(listener);

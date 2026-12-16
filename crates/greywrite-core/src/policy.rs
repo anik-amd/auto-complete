@@ -6,7 +6,6 @@ pub const MIN_LINE_CHARS: usize = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DisplayMode {
-
     Inline,
 
     Pill,

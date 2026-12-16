@@ -47,7 +47,6 @@ pub fn next_word(text: &str) -> (&str, &str) {
     let mut end = text.len();
     while let Some(&(idx, c)) = iter.peek() {
         if c.is_whitespace() {
-
             let mut ws_end = idx + c.len_utf8();
             iter.next();
             while let Some(&(next_idx, nc)) = iter.peek() {

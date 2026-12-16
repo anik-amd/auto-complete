@@ -167,7 +167,6 @@ pub fn run(opts: GuiOptions) -> Result<(), String> {
     let (config, existed) = Config::load_or_default(&cfg_path);
     let first_run = !existed;
     if first_run {
-
         let _ = config.save(&cfg_path);
     }
     if config.autostart {
@@ -716,7 +715,6 @@ impl App {
             None => false,
         };
         if !valid {
-
             inject::forward_hotkey(id);
             self.stop_suggestion();
             let _ = self.bump();
@@ -744,7 +742,6 @@ impl App {
             }
             Active::Suggestion { text, ctx, sig } => {
                 if id == HOTKEY_SHIFT_RIGHT {
-
                     self.stop_suggestion();
                     let temp = (self.config.temperature + 0.45).clamp(0.7, 1.2);
                     self.request_completion(&ctx, sig, Some(text), 0, temp);

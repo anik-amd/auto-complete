@@ -49,7 +49,6 @@ const CONTRACTIONS: &[(&str, &str)] = &[
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TypoFix {
-
     pub original: String,
 
     pub replacement: String,

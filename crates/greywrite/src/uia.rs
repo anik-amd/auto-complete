@@ -61,7 +61,6 @@ pub struct Context {
 }
 
 impl Context {
-
     pub fn effective_caret(&self) -> Option<CaretRect> {
         if let Some(c) = self.caret {
             if c.h > 0 {
@@ -106,7 +105,6 @@ pub fn spawn_reader(rx: Receiver<ReadCmd>) {
     let _ = thread::Builder::new()
         .name("greywrite-uia".to_string())
         .spawn(move || {
-
             let _ = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED) };
             let automation: Result<IUIAutomation2, _> =
                 unsafe { CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER) };
@@ -131,7 +129,6 @@ pub fn spawn_reader(rx: Receiver<ReadCmd>) {
             };
 
             while let Ok(first) = rx.recv() {
-
                 let mut cmd = first;
                 while let Ok(next) = rx.try_recv() {
                     if let ReadCmd::Sync { reply, .. } = cmd {
@@ -154,7 +151,6 @@ pub fn spawn_reader(rx: Receiver<ReadCmd>) {
                         }
                         .is_err()
                         {
-
                             unsafe {
                                 drop(Box::from_raw(ptr));
                             }
@@ -226,7 +222,6 @@ fn read_context(automation: &IUIAutomation2, limits: Limits) -> Result<Context, 
         ctx.caret = caret_rect(&caret);
         ctx.font = read_font(&caret);
         if !ctx.font.has_font {
-
             if let Ok(r) = caret.Clone() {
                 let _ = r.MoveEndpointByUnit(TextPatternRangeEndpoint_End, TextUnit_Character, 1);
                 let expanded = read_font(&r);
@@ -310,7 +305,6 @@ fn plausible_rect(r: &(f64, f64, f64, f64)) -> bool {
 }
 
 unsafe fn caret_rect(caret: &IUIAutomationTextRange) -> Option<CaretRect> {
-
     if let Ok(r) = caret.Clone() {
         if r.MoveEndpointByRange(
             TextPatternRangeEndpoint_Start,

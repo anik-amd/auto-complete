@@ -144,7 +144,6 @@ fn restates_after(suggestion: &str, after: &str) -> bool {
     }
     let a_first = a.chars().next().unwrap_or(' ');
     if !(a_first.is_alphabetic() || a_first.is_numeric()) {
-
         let s_trim = suggestion.trim_start();
         let a_compact: String = a.chars().filter(|c| !c.is_whitespace()).collect();
         let s_compact: String = s_trim
@@ -221,7 +220,6 @@ fn trim_repeated_tail(suggestion: &str, before: &str) -> String {
     if last_b.chars().count() >= 2 && s_words.len() >= 2 {
         let last_s = s_words[s_words.len() - 1];
         if trim_word_punct(last_b).eq_ignore_ascii_case(trim_word_punct(last_s)) {
-
             let n = s_words.len();
             let b_tail = &b_words[b_words.len().saturating_sub(n)..];
             let same = b_tail
@@ -336,7 +334,6 @@ mod tests {
 
     #[test]
     fn avoids_duplicating_text_after_caret() {
-
         assert_eq!(
             clean_completion("go home", "I want to ", "go home.", 8),
             None

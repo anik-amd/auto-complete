@@ -68,7 +68,6 @@ fn icon_pixels(size: i32) -> Vec<u8> {
 
     for py in 0..size {
         for px in 0..size {
-
             let ux = (px as f32 + 0.5) / s * 32.0;
             let uy = (py as f32 + 0.5) / s * 32.0;
             let a_bg = rounded_rect_coverage(ux, uy, 1.0, 1.0, 31.0, 31.0, 7.0);

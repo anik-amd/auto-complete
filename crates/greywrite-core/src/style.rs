@@ -10,7 +10,6 @@ const MIN_SAMPLE_CHARS: usize = 8;
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct StyleStore {
-
     pub samples: Vec<String>,
 }
 

@@ -9,7 +9,6 @@ pub const DEFAULT_MODEL: &str = "auto";
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Config {
-
     pub base_url: String,
 
     pub api_key: String,
@@ -54,7 +53,6 @@ impl Default for Config {
 }
 
 impl Config {
-
     pub fn sanitize(&mut self) {
         self.base_url = self.base_url.trim().to_string();
         if self.base_url.is_empty() {
@@ -77,7 +75,6 @@ impl Config {
     }
 
     pub fn max_tokens(&self) -> u32 {
-
         ((self.max_words as f32 * 2.0).ceil() as u32 + 6).clamp(12, 128)
     }
 
